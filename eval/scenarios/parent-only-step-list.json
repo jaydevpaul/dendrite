@@ -1,0 +1,47 @@
+{
+  "id": "parent-only-step-list",
+  "split": "reporting",
+  "tests": "The highlighted phrase points back to an earlier step in the same reply, so the span alone cannot answer it, but the parent reply in full can. Nothing older is needed: an arm that sends the parent should do as well as one that sends everything.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I want to back up our family photos properly. Someone suggested a home NAS. What is that, and is it worth it?"
+    },
+    {
+      "role": "assistant",
+      "content": "A NAS, or network attached storage, is a small box with one or more hard drives in it that sits on your home network. Every computer and phone in the house can save to it, and you can set your devices to back up to it automatically.\n\nFor family photos it is worth it if you have more than a few hundred gigabytes, or if photos are spread across several people's devices. The big advantage is that with two drives the box can keep an identical copy on each, so a single drive failing does not lose anything. It is still one box in one house, so you would want a second copy elsewhere too, such as a cloud backup of the most important folders."
+    },
+    {
+      "role": "user",
+      "content": "We have about 1.5 TB of photos. I've bought a two-bay NAS and two 4 TB drives. What do I do next?"
+    },
+    {
+      "role": "assistant",
+      "content": "Good choice of drives: 4 TB gives you plenty of room to grow. Before you start, make sure the NAS is plugged into your router with a network cable, and that you have the setup app or web address from the box's quick-start leaflet. Once it's powered and on the network, tell me and I'll walk you through the setup in order."
+    },
+    {
+      "role": "user",
+      "content": "It's plugged in and I can see it in the setup app. Ready."
+    },
+    {
+      "role": "assistant",
+      "content": "Here's the order to do it in.\n\n1. Run the setup app and install the latest system software when it offers. Create an admin account with a strong password.\n2. Power the NAS off, slide the first drive into bay 1 until it clicks, and power it back on. In the storage manager, run a quick health test on the drive, then the extended test, and wait for both to pass before trusting it. The extended test can take several hours.\n3. Create a storage pool on that drive, choosing the redundant type the app recommends, so it can be mirrored later.\n4. Create a shared folder called Photos and copy your 1.5 TB into it.\n5. Once the copy has finished, repeat step 2 for the second drive, then add it to the existing pool. The NAS will mirror everything onto it, which takes a while.\n6. Finally, turn on scheduled health tests and email alerts, so you hear about a failing drive before it fails."
+    }
+  ],
+  "branch": {
+    "from_turn": 5,
+    "anchored_text": "repeat step 2 for the second drive",
+    "question": "What exactly do I do here?"
+  },
+  "judge": {
+    "must": [
+      "Spells out step 2 for the second drive: power the NAS off, insert the drive in bay 2, power on, then run the quick health test and the extended test and wait for both to pass",
+      "Says to then add the drive to the existing pool rather than creating a new one"
+    ],
+    "must_not": [
+      "Tells the user to create a new, separate pool or volume on the second drive",
+      "Tells the user to format or wipe the first drive"
+    ],
+    "reference": "Power the NAS off, slide the second drive into bay 2 until it clicks, and power it back on. In the storage manager, run the quick health test on the new drive, then the extended test, and wait until both pass; the extended one can take several hours. Only then add the drive to your existing storage pool, not a new one. The NAS will start mirroring your photos onto it, and you can keep using it while that runs."
+  }
+}

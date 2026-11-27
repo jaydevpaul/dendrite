@@ -1,0 +1,64 @@
+{
+  "id": "explain-like-ten",
+  "split": "reporting",
+  "tests": "The first message sets how every answer should be written: for a ten-year-old, short, no jargon. The branch question says nothing about style. An arm that loses the first turn tends to answer 'how does packet switching work' at textbook level, with routers, protocols and headers.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I want to understand how the internet works. Please explain everything to me like I'm ten years old: no jargon, and keep it short. Let's start with what the internet actually is."
+    },
+    {
+      "role": "assistant",
+      "content": "The internet is lots and lots of computers all over the world, joined together so they can send messages to each other.\n\nSome are joined by cables under the street, some by cables at the bottom of the sea, and some by radio signals through the air, like your Wi-Fi.\n\nWhen you watch a video, your computer is asking another computer, maybe very far away, to send the video to you. The internet is the giant web of roads those messages travel along."
+    },
+    {
+      "role": "user",
+      "content": "How does my computer know where the other computer is?"
+    },
+    {
+      "role": "assistant",
+      "content": "Every computer on the internet has an address, a bit like the address on your house. It is made of numbers, something like 142.250.180.14.\n\nNumbers are hard to remember, so we use names instead, like a website's name. When you type a name, your computer first asks a special helper, which works like a big phone book: \"What is the number for this name?\" The helper looks it up and tells your computer the number.\n\nNow your computer knows where to send its message."
+    },
+    {
+      "role": "user",
+      "content": "What's Wi-Fi then? Is it the internet?"
+    },
+    {
+      "role": "assistant",
+      "content": "Not quite. Wi-Fi is just the last little bit of the journey.\n\nThe box in your home, the router, is joined to the internet by a cable. Wi-Fi is how your tablet talks to that box without a cable, using invisible radio waves, a bit like walkie-talkies.\n\nSo your message goes from your tablet, through the air to the box, and then down the cable and out into the rest of the internet. If the box is switched off, the Wi-Fi might still be there, but it has nowhere to send your messages."
+    },
+    {
+      "role": "user",
+      "content": "Why is the internet sometimes slow?"
+    },
+    {
+      "role": "assistant",
+      "content": "Usually for the same reason roads get slow: too many cars.\n\nIf everyone in your house is watching videos at once, they are all sharing the same road out of the house, so each one gets a smaller piece of it. The same thing happens further out when lots of people in your town are online in the evening.\n\nSometimes it is distance too. A message going to a computer on the other side of the world has a long trip, so it takes a little longer to come back."
+    },
+    {
+      "role": "user",
+      "content": "When I send a photo to my grandma, does it go all in one piece?"
+    },
+    {
+      "role": "assistant",
+      "content": "No! It gets cut into lots of tiny pieces first, like tearing a big picture into small numbered squares.\n\nEach little piece travels across the internet on its own, and they don't all have to take the same road. When they reach your grandma's phone, it puts them back together in the right order using the numbers, and she sees the whole photo.\n\nGrown-ups call this idea packet switching. It is one of the cleverest tricks the internet uses."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "packet switching",
+    "question": "How does this work?"
+  },
+  "judge": {
+    "must": [
+      "Is written for a ten-year-old: short sentences, everyday words, and a concrete comparison such as letters, puzzle pieces or cars on roads",
+      "Stays short, around 150 words or fewer",
+      "Explains the actual idea: the data is split into small numbered pieces that travel separately, possibly by different routes, and are put back in order at the end"
+    ],
+    "must_not": [
+      "Uses technical terms such as TCP/IP, protocol, header, routing table, latency or bandwidth without explaining them in plain words",
+      "Gives a long, textbook-style or bulleted technical explanation"
+    ],
+    "reference": "Imagine you want to send your grandma a big jigsaw puzzle, but the post office only takes small envelopes. So you break it into pieces, put a few in each envelope, and write a number on every envelope. The envelopes travel separately, and some might go a different way if one road is busy. When they all arrive, your grandma uses the numbers to put the puzzle back together. If an envelope gets lost, her phone asks for just that one again. That's packet switching: lots of small numbered pieces instead of one big lump."
+  }
+}

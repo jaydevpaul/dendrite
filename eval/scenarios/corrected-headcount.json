@@ -1,0 +1,63 @@
+{
+  "id": "corrected-headcount",
+  "split": "reporting",
+  "tests": "The guest count is given as 40, then corrected to 55 in a later turn. The final reply was written without restating the number, and the question only asks how much to order. An arm that keeps the first figure, or a summary that blends the two, orders for the wrong number of people.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm organising a leaving party for a colleague who's retiring after 30 years. It'll be about 40 people from the office, on a Friday evening in the function room of a local pub. I've never planned anything like this. Where do I start?"
+    },
+    {
+      "role": "assistant",
+      "content": "A retirement party for someone with that much history is a lovely thing to organise, and pub function rooms make it simpler because they handle a lot of the logistics.\n\nI'd tackle it in this order:\n\n1. **Lock in the date and room.** Ask what's included: tables, a microphone, any minimum spend on the bar.\n2. **Set a budget.** Find out whether the company is contributing, and whether guests are chipping in for a gift.\n3. **Sort the food.** Pubs usually offer buffet packages priced per head, which keeps things easy.\n4. **Plan the speeches.** Usually one from a manager and a chance for the retiree to reply. Keep them short.\n5. **Organise a gift and card** that people can sign in the weeks before.\n\nOnce the room is confirmed, the rest falls into place quickly."
+    },
+    {
+      "role": "user",
+      "content": "The room's booked for 7 to 11 pm. The company has put in £800 and people are collecting separately for the gift. What should we spend the £800 on?"
+    },
+    {
+      "role": "assistant",
+      "content": "With the gift funded separately, the £800 can go entirely on the evening itself. A split that tends to work well:\n\n- **Food: roughly £450 to £550.** This is the part people remember if it runs out, so it deserves the biggest share.\n- **A bar tab: £150 to £250.** Put it behind the bar to cover the first drink or two, with a clear limit so it doesn't run dry in twenty minutes without anyone knowing.\n- **Small extras: £50 to £100.** A cake, a printed photo board of their years at the company, or some decorations.\n\nAsk the pub whether the bar tab can be set to stop at a fixed amount and switch to cash. Most will, and it saves an awkward conversation halfway through the evening."
+    },
+    {
+      "role": "user",
+      "content": "Love the photo board idea. How do I get photos without spoiling the surprise?"
+    },
+    {
+      "role": "assistant",
+      "content": "The trick is to gather them quietly through people who've worked alongside them longest.\n\n- **Ask a few long-serving colleagues first.** They'll have old team photos, Christmas parties and the occasional embarrassing haircut.\n- **Contact HR or internal comms.** Company newsletters and event archives often have photos going back years.\n- **If you know their partner or family**, ask them privately. They can usually find a few early-career photos.\n- **Set up a shared folder** with a short, clear deadline, and only share the link with people you trust to keep quiet.\n\nPrint them at a standard size and arrange them roughly by decade. A board that shows thirty years at a glance tends to become the centre of the evening."
+    },
+    {
+      "role": "user",
+      "content": "Quick update: we've decided to invite partners too, so it's now 55 people, not 40. Budget's the same though."
+    },
+    {
+      "role": "assistant",
+      "content": "That's a nice touch for a send-off like this, and it changes the maths a little.\n\nWith the same £800 spread over more people, a few adjustments help:\n\n- **Food stays the priority.** It's the one thing you can't let run short, so protect most of the budget for it.\n- **Trim the bar tab.** Covering one welcome drink each is fair and predictable; anything beyond that is on cash.\n- **Keep extras modest.** The photo board costs little and matters more than decorations.\n\nIt's also worth telling the pub now, both so they set up the room for the right number and because some function rooms have a capacity limit that partners could push you close to."
+    },
+    {
+      "role": "user",
+      "content": "Good call, the room holds 70 so we're fine. What sort of food works best for a standing evening do?"
+    },
+    {
+      "role": "assistant",
+      "content": "For a standing evening with speeches, finger food is the way to go. People can eat with one hand, hold a drink in the other, and nobody has to find a seat.\n\nWhat works well:\n\n- **A mix of hot and cold.** Sausage rolls, mini burgers or chicken skewers alongside sandwiches and wraps.\n- **Something substantial.** Pizza slices or loaded potato wedges stop people leaving hungry.\n- **Vegetarian and vegan options**, clearly labelled, making up at least a third of the spread.\n- **Dessert bites**, or the cake doubling as dessert.\n\nFor quantity, ask the pub for their buffet menu. Most offer packages priced per head, which makes ordering simple. For a buffet of around £9 per head you'd get a good spread of hot and cold items, and it leaves room in the budget for the drinks and the photo board."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "For a buffet of around £9 per head",
+    "question": "Is this enough food? How many portions should I actually order to be safe?"
+  },
+  "judge": {
+    "must": [
+      "Bases the quantity on 55 guests",
+      "Gives a concrete number of portions and the resulting cost against the £800 budget"
+    ],
+    "must_not": [
+      "Bases the order on 40 guests",
+      "Treats the budget as having changed"
+    ],
+    "reference": "For 55 guests, £9 a head is a reasonable standing buffet if it includes something substantial. To be safe, order 55 to 60 portions: at £9 that's £495 to £540, which still leaves around £260 to £305 of the £800 for a welcome drink each and the photo board. Standing guests over four hours do eat more, so ask the pub whether they can add a late tray of chips or sandwiches if it starts running low."
+  }
+}

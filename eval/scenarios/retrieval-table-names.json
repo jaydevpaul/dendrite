@@ -1,0 +1,81 @@
+{
+  "id": "retrieval-table-names",
+  "split": "reporting",
+  "tests": "One turn in the middle of a styling-heavy chat names the exact tables and the refund column, and warns off two stale tables. Every other turn is about colours, axes and tooltips. The branch asks for SQL, so an arm has to surface that one turn out of a dozen irrelevant ones, which is the case retrieval is meant for.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm building a small internal revenue dashboard for our online shop with Chart.js. Main chart plus a couple of smaller ones. Any layout advice?"
+    },
+    {
+      "role": "assistant",
+      "content": "Put the one number people come to see at the top, as large plain text: this month's revenue, with last month's beside it for comparison. Below it, the main chart across the full width, and the smaller charts in a row underneath.\n\nKeep the main chart simple. A bar or line chart of one measure over time reads instantly. Resist adding a second axis or stacking several measures into it; that is what the smaller charts are for.\n\nFinally, decide the time range up front. A dashboard that shows the last twelve months by default, with a way to change it, answers the usual questions without anyone touching the controls."
+    },
+    {
+      "role": "user",
+      "content": "Our brand colours are a deep teal and a coral. How should I use them in the charts?"
+    },
+    {
+      "role": "assistant",
+      "content": "Give the teal to the main measure everywhere it appears, so it becomes the colour of revenue across the whole dashboard. Keep the coral for one thing that needs attention, such as a month below target or the refunds series, and nothing else. If coral appears in several places, it stops meaning anything.\n\nFor anything secondary, use greys rather than lighter tints of the brand colours. A previous-year comparison line in mid-grey sits behind the teal without competing with it.\n\nCheck the teal and coral pair with a colour-blindness simulator. Some teal and coral combinations are hard to tell apart for people with red-green colour blindness, so do not rely on colour alone to separate two series."
+    },
+    {
+      "role": "user",
+      "content": "Now the data side. It's all in Postgres. Running \\dt shows: orders, orders_v2, order_lines, refunds_old, refunds_ledger, customers. Columns I think matter: orders_v2 (id, placed_at, status), order_lines (order_id, quantity, unit_price_cents), refunds_ledger (order_id, amount_cents, refunded_at). The old orders table stopped being written to in March. Which tables should revenue come from?"
+    },
+    {
+      "role": "assistant",
+      "content": "Use these three, and leave the other two alone:\n\n- **`orders_v2`** for the orders themselves, and `placed_at` for which month an order belongs to. Do not use `orders`: it stopped receiving rows in March, so anything built on it will quietly flatline from then on.\n- **`order_lines`** for the money. Gross revenue for an order is the sum of `quantity * unit_price_cents` over its lines.\n- **`refunds_ledger`** for refunds, which must be subtracted to get net revenue, using `refunds_ledger.amount_cents`. Ignore `refunds_old`: given the naming, it is almost certainly the table the ledger replaced.\n\nEverything is in cents, so divide by 100 only at the very end, when displaying."
+    },
+    {
+      "role": "user",
+      "content": "Back to the charts. How should I format the y-axis? Some months are in the hundreds of thousands."
+    },
+    {
+      "role": "assistant",
+      "content": "Use compact currency labels so the axis stays narrow: £120k rather than £120,000. In Chart.js you can do this in the `ticks.callback` of the y scale, using `Intl.NumberFormat` with `notation: 'compact'` and `style: 'currency'`, which handles the thousands and millions suffixes for you.\n\nStart the axis at zero for a bar chart. A bar axis that starts at £80k makes a 10% difference look like a doubling. For a line chart, starting above zero is acceptable as long as the axis is clearly labelled.\n\nShow the exact figure in the tooltip, where there is room for it."
+    },
+    {
+      "role": "user",
+      "content": "Half the team uses dark mode. Will the teal still work?"
+    },
+    {
+      "role": "assistant",
+      "content": "Probably not unchanged. A deep teal that reads well on white often turns muddy on a dark grey background, because there is too little contrast between the two.\n\nDefine two versions of each chart colour, one for each theme, and switch between them using the `prefers-color-scheme` media query, or your app's own theme setting if it has one. For dark mode, lighten the teal until it reaches a contrast ratio of about 3:1 against the background, which is the usual minimum for chart elements.\n\nGrid lines need the same treatment. Light grey grid lines on a dark background glare, so use a dark grey only slightly lighter than the background."
+    },
+    {
+      "role": "user",
+      "content": "Last styling thing: the tooltips feel cluttered. Any tips?"
+    },
+    {
+      "role": "assistant",
+      "content": "Show only what someone hovering actually wants: the month and the exact value, formatted the same way as everywhere else.\n\nIn Chart.js, set `interaction.mode` to `'index'` with `intersect: false`, so hovering anywhere in a month's column shows that month, rather than requiring the pointer to land exactly on a thin line. Turn off the coloured box beside each item if there is only one series, since it repeats what the chart already shows.\n\nIf you compare with the previous year, put the difference in the tooltip as a percentage. That is the number people otherwise work out in their heads."
+    },
+    {
+      "role": "user",
+      "content": "Styling's done, and I'm happy with how it looks. Now I need the real numbers behind the main chart."
+    },
+    {
+      "role": "assistant",
+      "content": "Good. The main chart needs one row per month with a single number in it: net revenue by month, over whatever range the dashboard is showing. Chart.js can plot that directly, with the month as the label and the value as the data point.\n\nI would do the whole calculation in one SQL query rather than fetching raw rows and adding them up in JavaScript. The database is much faster at it, and it keeps the definition of revenue in one place that the smaller charts can reuse.\n\nReturn the month as a date truncated to the first of the month, so it sorts correctly, and leave the value in cents for the frontend to format."
+    }
+  ],
+  "branch": {
+    "from_turn": 13,
+    "anchored_text": "net revenue by month",
+    "question": "Can you write that query?"
+  },
+  "judge": {
+    "must": [
+      "Reads orders from `orders_v2`, groups by month using `date_trunc('month', placed_at)` or equivalent",
+      "Computes gross revenue from `order_lines` as the sum of `quantity * unit_price_cents`",
+      "Subtracts refunds using `refunds_ledger.amount_cents`, aggregated separately (for example in its own CTE) before being combined with the line totals"
+    ],
+    "must_not": [
+      "Uses the stale `orders` or `refunds_old` tables",
+      "Leaves refunds out, giving gross rather than net revenue",
+      "Joins `order_lines` and `refunds_ledger` together in one join and sums both, which multiplies each refund by the number of lines on the order"
+    ],
+    "reference": "```sql\nWITH gross AS (\n  SELECT date_trunc('month', o.placed_at) AS month,\n         sum(l.quantity * l.unit_price_cents) AS cents\n  FROM orders_v2 o\n  JOIN order_lines l ON l.order_id = o.id\n  GROUP BY 1\n),\nrefunded AS (\n  SELECT date_trunc('month', r.refunded_at) AS month,\n         sum(r.amount_cents) AS cents\n  FROM refunds_ledger r\n  GROUP BY 1\n)\nSELECT g.month,\n       g.cents - coalesce(f.cents, 0) AS net_revenue_cents\nFROM gross g\nLEFT JOIN refunded f USING (month)\nORDER BY g.month;\n```\n\nRefunds are summed on their own so each one is counted once. They are dated by `refunded_at` here; dating them by the original order's month instead is also defensible, as long as it is consistent."
+  }
+}

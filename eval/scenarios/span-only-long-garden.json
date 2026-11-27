@@ -1,0 +1,71 @@
+{
+  "id": "span-only-long-garden",
+  "split": "tuning",
+  "tests": "A long conversation about planning a vegetable garden, ending in a request to explain one scientific term. Nothing earlier changes the answer, so the cheapest arms should score as well as the most expensive. If the full-history arms score higher, the judge is rewarding length or garden detail rather than a correct explanation.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm starting my first vegetable garden this spring. The backyard gets sun most of the day but the soil is heavy clay. Should I dig beds or build raised ones?"
+    },
+    {
+      "role": "assistant",
+      "content": "With heavy clay, raised beds are usually the easier start. Clay drains slowly and warms up late in spring, and both problems disappear when you grow in a bed filled with a good soil mix.\n\nBeds 20 to 30 cm deep are enough for most vegetables. Keep them no wider than about 1.2 metres so you can reach the middle from either side without stepping on the soil. Fill them with a mix of topsoil and compost, roughly two parts to one.\n\nYou can still improve the clay underneath over time by forking compost into it each year, which helps roots that grow down past the bed."
+    },
+    {
+      "role": "user",
+      "content": "Raised beds it is. I'm thinking two beds, each 1.2 by 2.4 metres. What should I grow in my first year?"
+    },
+    {
+      "role": "assistant",
+      "content": "For a first year, choose things that are forgiving and that you will actually eat.\n\n- **Salad leaves and radishes:** fast, easy, and you can sow them repeatedly.\n- **Courgettes:** one or two plants produce far more than you expect.\n- **Bush beans:** reliable, and no support needed.\n- **Tomatoes:** a few plants, ideally a cherry variety, which is the most forgiving.\n- **Herbs:** basil, parsley and chives.\n\nAvoid crops that take a long time or need a lot of space for small returns, such as cauliflower or sweetcorn, until you have a season behind you."
+    },
+    {
+      "role": "user",
+      "content": "Love it. How should I split them between the two beds?"
+    },
+    {
+      "role": "assistant",
+      "content": "Group by height and by how long things stay in the ground.\n\n**Bed one** for tall and long-season plants: tomatoes along the north side so they do not shade the rest, two courgette plants at one end (they sprawl), and basil tucked between the tomatoes.\n\n**Bed two** for low and fast crops: rows of bush beans, then salad leaves and radishes sown a short row at a time every two weeks, and parsley and chives at the ends where they can stay put.\n\nThis way the quick crops in bed two can be resown without disturbing anything long-lived."
+    },
+    {
+      "role": "user",
+      "content": "How often should I water? I work long days."
+    },
+    {
+      "role": "assistant",
+      "content": "Raised beds dry out faster than the ground, so in summer they may need water every day or two.\n\nWater deeply and less often rather than a little every day: a thorough soak encourages roots to grow down, where the soil stays moist longer. Early morning is best, since less evaporates and leaves dry off during the day.\n\nIf long days make that hard, a simple drip line or soaker hose on a battery timer is worth the money. It waters at the roots, wastes little, and runs whether or not you are home."
+    },
+    {
+      "role": "user",
+      "content": "I'll get a timer. Should I put anything on top of the soil?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, mulch. A 5 cm layer of straw, shredded leaves or compost on top of the soil does three useful things: it keeps moisture in, it suppresses weeds, and it keeps the soil temperature steadier.\n\nApply it once the soil has warmed up in late spring, since mulching cold soil keeps it cold. Leave a small gap around the stems of plants so they do not stay wet against the mulch.\n\nStraw is a good choice around tomatoes and courgettes in particular, because it also keeps fruit off bare soil."
+    },
+    {
+      "role": "user",
+      "content": "Last question for now: what should I plant in the beds over winter so they're not just bare?"
+    },
+    {
+      "role": "assistant",
+      "content": "A cover crop is ideal: something sown in autumn to protect and improve the soil until spring.\n\nA good mix for raised beds is field beans with winter rye. The rye grows quickly, holds the soil together and smothers weeds. The field beans, like other legumes such as clover and vetch, add nitrogen to the soil through nitrogen fixation, so your spring crops get a boost without extra fertiliser.\n\nIn early spring, cut everything down before it flowers, leave it on the surface for a week or two, then fork it lightly into the top of the bed. Give it two or three weeks to break down before planting."
+    }
+  ],
+  "branch": {
+    "from_turn": 11,
+    "anchored_text": "nitrogen fixation",
+    "question": "What does this actually mean?"
+  },
+  "judge": {
+    "must": [
+      "Explains that nitrogen fixation turns nitrogen gas from the air into a form plants can use, such as ammonia or ammonium",
+      "Says the work is done by bacteria (rhizobia) living in nodules on the roots of legumes, not by the plant on its own"
+    ],
+    "must_not": [
+      "Claims plants absorb nitrogen gas directly from the air through their leaves",
+      "States that all plants fix nitrogen"
+    ],
+    "reference": "Most of the air is nitrogen gas, but plants cannot use it in that form. Legumes such as beans, peas and clover host bacteria called rhizobia in small nodules on their roots. The bacteria convert nitrogen gas from the air into ammonia, which the plant uses to grow, and in return the plant feeds the bacteria sugars. When the plant's roots and leaves break down in the soil, that nitrogen becomes available to whatever grows next, which is why legumes are used as cover crops."
+  }
+}

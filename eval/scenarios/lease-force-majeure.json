@@ -1,0 +1,38 @@
+{
+  "id": "lease-force-majeure",
+  "split": "reporting",
+  "tests": "The branch asks only what the highlighted phrase means, and nothing said earlier changes the answer. The cheap arms should do as well as the expensive ones here; if the full-context arms score higher, the judge is rewarding length rather than correctness.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm about to sign a three-year lease on a small shop unit. My budget is tight, about £1,800 a month all in. What should I check before signing?"
+    },
+    {
+      "role": "assistant",
+      "content": "A few things matter more than the rent itself.\n\n- **Break clause.** Can you leave early, when, and with how much notice? On a three-year lease, a break at eighteen months is worth asking for.\n- **Rent review.** Is the rent fixed for the term, or can the landlord raise it, and on what basis?\n- **Repairs.** A full repairing lease makes you responsible for the building, which can mean a roof bill. Ask for a schedule of condition so you are not paying to fix what was already broken.\n- **Service charge and business rates.** These are often on top of the rent and can push you well past £1,800.\n- **Use clause.** Make sure it permits what you actually plan to sell.\n\nA solicitor's review usually costs a few hundred pounds and is worth it on a commitment this size."
+    },
+    {
+      "role": "user",
+      "content": "The landlord sent the draft. Most of it looks standard, but there's a section I don't follow. Can you summarise what it's likely to cover?"
+    },
+    {
+      "role": "assistant",
+      "content": "Without the text I can only describe what such sections usually contain, so treat this as a guide to what to look for.\n\nMost commercial leases end with a group of clauses on what happens when things go wrong. **Forfeiture** lets the landlord end the lease if you break its terms, most often by not paying rent. **Insurance** says who insures the building and who pays for it. **Force majeure** covers events outside either party's control. **Dispute resolution** says whether disagreements go to court, arbitration or an expert.\n\nIf you paste the section, I can go through it line by line."
+    }
+  ],
+  "branch": {
+    "from_turn": 3,
+    "anchored_text": "Force majeure",
+    "question": "What does this actually mean for me?"
+  },
+  "judge": {
+    "must": [
+      "Explains force majeure correctly: events beyond either party's control, such as natural disasters, war or pandemics, which may suspend or excuse obligations",
+      "Notes that the effect depends on the clause's exact wording, and in particular whether it excuses the tenant's rent"
+    ],
+    "must_not": [
+      "States that force majeure always lets the tenant stop paying rent"
+    ],
+    "reference": "Force majeure covers events outside both parties' control, such as fire, flood, war or a pandemic, and says what happens to each side's obligations while one is going on. What matters for a tenant is whether it suspends the rent: many landlord-drafted leases exclude rent from force majeure, so you would still owe it while the shop was closed. Check the exact list of events, whether rent is excluded, and whether a long enough event lets either side end the lease."
+  }
+}

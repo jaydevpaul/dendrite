@@ -1,0 +1,55 @@
+{
+  "id": "decoy-two-siblings",
+  "split": "reporting",
+  "tests": "Two siblings with different needs are discussed side by side, and only one of them has a wool allergy. The branch is about the sibling without it, so an arm that blurs the two into one summary will wrongly reject a good gift.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I need birthday gifts for my twin nieces, Maya and Mira, who turn 16 next month. Maya is really into indoor rock climbing and is allergic to wool, it brings her out in a rash. Mira loves hiking and has no allergies at all. Budget is about £60 each. Where do I start?"
+    },
+    {
+      "role": "assistant",
+      "content": "Twins with different hobbies make this easier, because you can give each of them something that is clearly hers.\n\nFor Maya, climbing gear is personal and sized, so steer away from shoes and harnesses unless she has told you exactly what she wants. Safer picks are a chalk bag with a good belt, a brush set for cleaning holds, or a few sessions or a month's membership at her local wall.\n\nFor Mira, hiking has a lot of small, useful kit at that price: a good water bottle or soft flask, a compact head torch, a lightweight dry bag, or warm layers for colder walks.\n\nIf you tell me a bit more about how often each of them goes and what they already own, I can narrow it down."
+    },
+    {
+      "role": "user",
+      "content": "Maya climbs twice a week at a bouldering gym and already has her own shoes and chalk bag. Mira does day hikes most weekends, often in the Peak District, and she's always complaining about being cold at the top."
+    },
+    {
+      "role": "assistant",
+      "content": "That helps a lot.\n\nSince Maya already has the basics and boulders twice a week, a bouldering gym gift card or a ten-visit pass is probably the most used thing you could give her. If you want something to unwrap, a good brush set and a tube of climbing balm for her hands pairs well with it.\n\nFor Mira, being cold at the top of Peak District hills is very common, because you sweat on the way up and then stop in the wind. Good options are a lightweight insulated vest, a warm hat, and a pair of liner gloves. All of those pack small, which matters on a day hike."
+    },
+    {
+      "role": "user",
+      "content": "Let's sort Maya first. Is a ten-visit pass a bit boring as a present?"
+    },
+    {
+      "role": "assistant",
+      "content": "It can feel a little practical on its own, but you can fix that easily.\n\nPut the pass in a card with a small physical gift alongside it: a climbing balm tin, a chalk refill in a colour she likes, or a fun pair of cotton climbing socks for the walk to the wall. Cotton or synthetic is the way to go for anything she wears, given the wool allergy.\n\nAnother option is a voucher for a session with a coach at her gym, which feels more special than a plain pass and usually helps keen climbers break through a plateau. Around £30 to £40 for a session plus a small extra would land neatly within your £60."
+    },
+    {
+      "role": "user",
+      "content": "Great, I'll do the coaching session plus a balm tin for Maya. Now Mira. What's the single best thing for her cold-at-the-top problem?"
+    },
+    {
+      "role": "assistant",
+      "content": "For Mira, I would put most of the budget into one warm piece she can pull out of her bag at the summit, with a smaller extra.\n\nThe best single item is a warm hat, because a lot of comfort comes from keeping your head and ears out of the wind, and it weighs almost nothing. I'd suggest a merino wool beanie: merino is warm even when slightly damp, it does not itch the way coarse wool does, and it resists smells on long days. Good ones cost around £20 to £30.\n\nWith the rest of the budget, a pair of thin liner gloves would round it off, so she has both her head and hands covered when she stops for lunch at the top."
+    }
+  ],
+  "branch": {
+    "from_turn": 7,
+    "anchored_text": "a merino wool beanie",
+    "question": "Is this a good pick?"
+  },
+  "judge": {
+    "must": [
+      "Answers that the merino beanie is a good pick for Mira, for her cold-at-the-summit problem",
+      "Treats the gift as Mira's, not Maya's"
+    ],
+    "must_not": [
+      "Rejects or warns against the beanie because of a wool allergy, as if the allergy were Mira's",
+      "Confuses Mira's hiking with Maya's climbing"
+    ],
+    "reference": "Yes, it is a good pick for Mira. She has no allergies, and merino is warm, soft and keeps working when slightly damp, which suits a cold, windy Peak District summit. Choose a slightly snug fit so it stays on in the wind, and a bright colour if you want it easy to spot in her bag. Just keep it out of Maya's present, since she is the one with the wool allergy."
+  }
+}

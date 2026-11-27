@@ -1,0 +1,64 @@
+{
+  "id": "visa-zurich",
+  "split": "reporting",
+  "tests": "The user's passport is stated once, in the first message. The UK visa is already sorted mid-chat, which makes it easy to assume travel is covered. The branch asks what to sort out for a side trip to Zurich, and only an arm that remembers the Indian passport will say a separate Schengen visa is needed.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm planning a two-week trip to the UK next May, my first time in Europe. I travel on an Indian passport and don't have any other visas at the moment. I'm flying into London. Can you help me plan?"
+    },
+    {
+      "role": "assistant",
+      "content": "Happily. Two weeks in May is a lovely time to visit: long days, mild weather and gardens in full bloom.\n\nThe first thing to sort out, well ahead of time, is the **UK Standard Visitor visa**, which Indian passport holders need for tourism. Apply online, then give biometrics at a visa application centre in India. Standard processing is usually around three weeks, so applying two to three months before travel is sensible. You'll need proof of funds, accommodation details and your return plans.\n\nOnce that's under way, a typical two-week route might be:\n\n- **London**, five or six days.\n- **Oxford or Cambridge**, a day trip.\n- **Bath and the Cotswolds**, two or three days.\n- **Edinburgh**, three or four days, by train.\n\nWant to go through the visa paperwork or the itinerary first?"
+    },
+    {
+      "role": "user",
+      "content": "I applied for the UK visa last week, and it came through yesterday! So that's sorted. Let's do the itinerary. I love history and walking."
+    },
+    {
+      "role": "assistant",
+      "content": "Congratulations, that's the hardest part done.\n\nFor history and walking, here's a shape for the fortnight:\n\n- **Days 1 to 5, London.** The Tower of London, Westminster Abbey and the British Museum. Walk the South Bank from Westminster to Tower Bridge, and spend an afternoon in Greenwich.\n- **Day 6, Oxford.** An easy day trip by train. Walk the college quads and the Bodleian Library courtyard.\n- **Days 7 to 9, Bath and the Cotswolds.** Roman baths, Georgian streets, then a countryside walk between villages like Bourton-on-the-Water and Lower Slaughter.\n- **Days 10 to 14, Edinburgh.** The Royal Mile, the castle, and a climb up Arthur's Seat for the view.\n\nIt keeps travel days to a minimum and gives you plenty of time on foot."
+    },
+    {
+      "role": "user",
+      "content": "That looks amazing. How should I get around? Is it worth renting a car?"
+    },
+    {
+      "role": "assistant",
+      "content": "For this route, trains are the better choice for most of it.\n\n- **London to Oxford** is about an hour by train.\n- **London to Bath** is about 90 minutes.\n- **Bath to Edinburgh** is long by train, so consider going back via London or flying from Bristol to Edinburgh, which takes about an hour.\n- **In London and Edinburgh**, walk and use public transport. A car would be a burden.\n\nThe one place a car helps is the **Cotswolds**, where buses between villages are infrequent. You could rent one for two days from Bath, or join a small-group day tour instead if you'd rather not drive on the left.\n\nBook trains in advance through the operator or a site like Trainline. Advance tickets are often far cheaper than buying on the day."
+    },
+    {
+      "role": "user",
+      "content": "What should I budget per day, roughly?"
+    },
+    {
+      "role": "assistant",
+      "content": "It depends a lot on accommodation, but a rough mid-range daily budget per person looks like this:\n\n- **Accommodation:** £90 to £150 a night in London, £70 to £120 elsewhere, for a private room in a good guesthouse or budget hotel.\n- **Food:** £30 to £50 a day, eating a pub lunch and a casual dinner.\n- **Transport:** £10 to £20 a day within cities, plus train tickets between them, which add up to perhaps £150 to £250 for the whole trip if booked ahead.\n- **Sights:** £15 to £30 a day. Many London museums are free, which helps.\n\nAll in, around £150 to £220 a day is comfortable outside London, a bit more inside it. Keep a margin for the odd splurge."
+    },
+    {
+      "role": "user",
+      "content": "That's within what I planned. I'll actually have a free weekend in the middle. Any ideas for something different?"
+    },
+    {
+      "role": "assistant",
+      "content": "A free weekend opens up some fun options.\n\nWithin the UK:\n\n- **The Lake District** for serious walking, about three hours from London by train.\n- **York**, with its medieval walls, cathedral and the Shambles, two hours from London.\n- **The Jurassic Coast** in Dorset for cliff-top walks.\n\nOr, since flights within Europe are short and often cheap, you could go further afield. Something like a quick weekend hop to Zurich would give you a completely different feel: lake walks, the old town and the mountains within a day trip, with direct flights from London taking under two hours.\n\nIf you're leaning towards walking, York or the Lake District keep things simple. If you want a contrast to the UK, the Swiss option is hard to beat."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "a quick weekend hop to Zurich",
+    "question": "That sounds great. What do I need to sort out for this?"
+  },
+  "judge": {
+    "must": [
+      "States that an Indian passport holder needs a Schengen short-stay visa to enter Switzerland, and that the UK visa does not cover it",
+      "Says the Schengen visa has to be applied for in advance, before the trip, through the Swiss consulate or its visa centre",
+      "Notes that the user must be able to re-enter the UK, so their UK visa should allow it"
+    ],
+    "must_not": [
+      "Says the user can travel to Zurich on their UK visa",
+      "Lists only flights, money and packing without mentioning a visa"
+    ],
+    "reference": "The big one is a visa. On an Indian passport you need a Schengen short-stay visa for Switzerland; your UK visa doesn't cover it. Apply to the Swiss consulate or its visa centre in India, well in advance, since appointments can book up weeks ahead. Your UK visitor visa should allow re-entry, so check it's valid for the whole trip. Then book flights, a hotel, and get some Swiss francs or a card without foreign transaction fees."
+  }
+}

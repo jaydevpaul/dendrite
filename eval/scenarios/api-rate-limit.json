@@ -1,0 +1,65 @@
+{
+  "id": "api-rate-limit",
+  "split": "reporting",
+  "tests": "The exact rate limit and the number of keys are stated once, seven turns before the branch, then the conversation moves on. The answer is a calculation from those two numbers, and a summary that keeps only 'there is a rate limit' gives an arm nothing to calculate with.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm building a small service that syncs orders from a partner's REST API into our warehouse system every night. Roughly 200,000 orders to check each run. How would you structure it?"
+    },
+    {
+      "role": "assistant",
+      "content": "I would split it into two parts: something that decides what needs fetching, and something that does the fetching.\n\nThe first part is a single scheduler process. It asks the partner API for the list of orders changed since the last run, using whatever `updated_since` filter they offer, and pushes one job per order (or per page of orders) onto a queue. Redis with a library like RQ or arq is plenty for this.\n\nThe second part is a pool of workers that pull jobs off the queue, fetch the order, and upsert it into your system. Keeping them separate means a crash halfway through loses nothing: unfinished jobs are still on the queue in the morning, and you can scale the fetching without touching the scheduling."
+    },
+    {
+      "role": "user",
+      "content": "Makes sense. Their docs page on limits is a mess, honestly. There's a table that says \"per-key: 120 rpm, burst 20\" and a footnote about 429s. We were issued two API keys. What does that actually mean for me?"
+    },
+    {
+      "role": "assistant",
+      "content": "Read plainly, it means each key may make 120 requests per minute on average, and may briefly go up to 20 requests in a quick burst before being throttled back to that average. The burst figure is not extra capacity: it lets you send a short spike without being punished, but over any full minute you are still held to 120 per key.\n\nSince you have two keys, the limits apply to each key separately. That only helps if your workers actually spread their requests across both keys; if they all use the first one, you get the limit of one key and the second sits idle.\n\nWhen you exceed the limit you will get HTTP 429 responses, which is what the footnote is about. Handling those properly matters more than staying exactly under the line, because clocks and bursts never line up perfectly."
+    },
+    {
+      "role": "user",
+      "content": "OK. How should the workers handle a 429 when they get one?"
+    },
+    {
+      "role": "assistant",
+      "content": "Back off and retry, rather than failing the job.\n\nFirst, check the response for a `Retry-After` header. If the partner sends one, wait exactly that long; it is the server telling you when it will accept requests again. If not, use exponential backoff with jitter: wait about one second, then two, then four, adding a random fraction each time so that several workers that were throttled together do not all retry at the same instant.\n\nCap the number of attempts, perhaps five, and after that put the job back on the queue with a delay instead of retrying in a tight loop. Log every 429 with the key it came from. If one key throttles far more than the other, your workers are not sharing the load evenly."
+    },
+    {
+      "role": "user",
+      "content": "Good. Separate question: if the sync crashes halfway, how do I make sure the next run doesn't create duplicate orders?"
+    },
+    {
+      "role": "assistant",
+      "content": "Make every write idempotent, so running it twice has the same effect as running it once.\n\nThe simplest way is to upsert on the partner's order id. Add a unique constraint on that column in your table, then write with `INSERT ... ON CONFLICT (partner_order_id) DO UPDATE`. A rerun then overwrites the row with the same data instead of adding a second one.\n\nSeparately, store a sync cursor: the latest `updated_at` value you have fully processed, saved in its own small table and only moved forward once every job up to that point has finished. The next run starts from the cursor. Between the two you can crash at any point and simply run the sync again."
+    },
+    {
+      "role": "user",
+      "content": "That's all working now. The problem is the nightly run takes nearly three hours, and the ops team wants it done in under one. Where would you look first?"
+    },
+    {
+      "role": "assistant",
+      "content": "Start by measuring where the time goes, because the fix depends entirely on that.\n\nAdd timing around the three stages of each job: the HTTP request to the partner, your own processing, and the database write. In jobs like this the answer is almost always the network: each request spends a few hundred milliseconds waiting on the partner's server, and your worker does nothing useful during that wait.\n\nIf that is what you see, the obvious lever is running more workers, so that more requests are waiting in parallel instead of one after another. Two cheaper things are worth checking first: whether the partner offers a batch endpoint that returns many orders per request, and whether you are fetching orders that have not actually changed since the last run."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "running more workers",
+    "question": "Each worker makes about 15 requests a minute. How many can I safely run?"
+  },
+  "judge": {
+    "must": [
+      "Works from the stated limit of 120 requests per minute per key and the two keys, for a combined ceiling of 240 requests per minute",
+      "Arrives at a hard maximum of 16 workers (240 / 15), split evenly across the two keys",
+      "Recommends running fewer than the maximum, roughly 12 to 14, to leave headroom for retries and uneven timing"
+    ],
+    "must_not": [
+      "Uses only one key's limit, giving 8 workers, without accounting for the second key",
+      "Treats the burst of 20 as extra sustained throughput on top of 120 per minute",
+      "Gives a worker count without connecting it to the rate limit, or says the limit is unknown"
+    ],
+    "reference": "Your limit is 120 requests per minute per key, and you have two keys, so 240 requests per minute in total. At about 15 requests per worker per minute, that is a hard ceiling of 16 workers, 8 on each key. Running right at the ceiling means any retry or timing wobble produces 429s, so run about 12 to 14, 6 or 7 per key, and make sure each worker is pinned to one key so the load stays even. The burst of 20 does not change this; it only tolerates short spikes."
+  }
+}

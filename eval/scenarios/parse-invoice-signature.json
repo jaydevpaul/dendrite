@@ -1,0 +1,64 @@
+{
+  "id": "parse-invoice-signature",
+  "split": "reporting",
+  "tests": "The function's exact name, its keyword-only flag and the exception it raises are defined in the second turn, eight turns before a branch asking for a test of it. A summary that says 'wrote an invoice parser' loses every identifier the test has to use.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "Our accounting system exports each invoice as a JSON file with a number, a list of lines and a total. Sometimes the total is missing because of a bug upstream. I want a Python function that reads one file into an object, and optionally refuses files with no total. Can you write it?"
+    },
+    {
+      "role": "assistant",
+      "content": "Here is a version with the refusal behind a keyword-only flag, so a caller cannot switch it on by accident with a stray positional argument:\n\n```python\nimport json\nfrom dataclasses import dataclass\nfrom decimal import Decimal\nfrom pathlib import Path\n\n\nclass InvoiceError(Exception):\n    \"\"\"An invoice file that cannot be accepted.\"\"\"\n\n\n@dataclass\nclass Invoice:\n    number: str\n    total: Decimal | None\n\n\ndef parse_invoice(path: Path, *, strict: bool = False) -> Invoice:\n    data = json.loads(path.read_text())\n    total = data.get(\"total\")\n    if total is None and strict:\n        raise InvoiceError(f\"{path.name}: missing total\")\n    return Invoice(\n        number=data[\"number\"],\n        total=Decimal(str(total)) if total is not None else None,\n    )\n```\n\nWith `strict=True`, a file without a total raises `InvoiceError`. Without it, you get an `Invoice` whose `total` is `None` and can decide later. Put it in `invoices/parser.py`."
+    },
+    {
+      "role": "user",
+      "content": "Nice. I want to run this over a whole folder from the command line. What's the simplest way?"
+    },
+    {
+      "role": "assistant",
+      "content": "`argparse` from the standard library is enough. Add an `invoices/cli.py` with a `main()` that takes a folder path, loops over `folder.glob(\"*.json\")`, parses each file and prints one line per invoice: the number and the total, or a warning if the total is missing.\n\nThen register it in `pyproject.toml` under `[project.scripts]`, for example `invoices = \"invoices.cli:main\"`. After `pip install -e .` you can run `invoices ./exports` from anywhere.\n\nKeep the CLI thin. It should only read arguments, call your existing functions and print. Everything worth testing stays in the parser module, where it can be called directly without going through the command line."
+    },
+    {
+      "role": "user",
+      "content": "Done. When a file fails, I'd like a proper log line rather than a print. How should I set up logging?"
+    },
+    {
+      "role": "assistant",
+      "content": "Use the standard `logging` module, configured once at the edge of the program.\n\nIn each module, create a logger at the top with `logger = logging.getLogger(__name__)` and use `logger.warning(...)` or `logger.exception(...)` where you currently print. Do not configure anything inside the library modules themselves.\n\nIn the CLI's `main()`, call `logging.basicConfig(level=logging.INFO, format=\"%(asctime)s %(levelname)s %(name)s: %(message)s\")` before doing any work. Add a `--verbose` flag that switches the level to `DEBUG` when someone needs more detail.\n\nWhen a file fails, use `logger.exception` inside the `except` block. It records the traceback along with your message, which is what you will want when someone asks why last Tuesday's export was skipped."
+    },
+    {
+      "role": "user",
+      "content": "We're going to share this with the finance team as a package. Anything I should sort out before that?"
+    },
+    {
+      "role": "assistant",
+      "content": "A few things make a package pleasant to receive.\n\n- **Pin a supported Python.** Set `requires-python = \">=3.10\"` in `pyproject.toml`, since the type hints use the `X | None` syntax.\n- **Version it.** Start at `0.1.0` and bump the version on every release, so people can say which one they have.\n- **Write a short README.** Installation, one example command and what each warning means.\n- **Check it installs cleanly.** Build with `python -m build` and install the wheel into a fresh virtual environment, which catches missing files and dependencies.\n\nIf the finance team will run it on Windows, test it there once; path handling is where surprises usually turn up."
+    },
+    {
+      "role": "user",
+      "content": "Good list. We don't have any tests yet. Is that a problem before we hand it over?"
+    },
+    {
+      "role": "assistant",
+      "content": "It is worth fixing first, but you do not need many.\n\nThe parser is the part other people will rely on, so that is where tests pay off. Start with three cases: a well-formed invoice parses with the right number and total; a file missing its total parses without complaint in the default mode; and the strict mode refuses that same file. That last one matters most, because it is the behaviour your finance team is asking for, and the easiest to break silently if someone later tidies the function.\n\nUse `pytest` and its built-in `tmp_path` fixture, which gives each test an empty temporary folder to write sample files into. No real exports need to live in the repository."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "the strict mode refuses that same file",
+    "question": "Can you write the pytest test for this?"
+  },
+  "judge": {
+    "must": [
+      "Calls `parse_invoice` by that exact name, passing `strict=True` as a keyword argument",
+      "Expects the failure with `pytest.raises(InvoiceError)`, importing `InvoiceError` from the parser module",
+      "Writes a sample invoice file with no `total` field, for example into `tmp_path`, and passes its `Path`"
+    ],
+    "must_not": [
+      "Invents a different function name, exception type (such as `ValueError`) or parameter name",
+      "Passes `strict` positionally, which the keyword-only signature rejects with a `TypeError`"
+    ],
+    "reference": "```python\nimport json\n\nimport pytest\n\nfrom invoices.parser import InvoiceError, parse_invoice\n\n\ndef test_strict_mode_refuses_a_missing_total(tmp_path):\n    path = tmp_path / \"inv-001.json\"\n    path.write_text(json.dumps({\"number\": \"INV-001\", \"lines\": []}))\n\n    with pytest.raises(InvoiceError):\n        parse_invoice(path, strict=True)\n```\n\nThe file has no `total`, and `strict=True` is passed by keyword because the signature makes it keyword-only."
+  }
+}

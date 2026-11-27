@@ -1,0 +1,64 @@
+{
+  "id": "timezone-pune-toronto",
+  "split": "reporting",
+  "tests": "The team's two cities are named only in the first message, and the meeting date, which decides whether Toronto is on daylight time, only in the second. The final reply proposes a time in Toronto terms and the branch asks whether it works for everyone. Answering needs both old facts and a time-zone calculation; an arm that lost either cannot spot that 10 am in Toronto is 8:30 pm in Pune.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I lead a small product team. Five people are in Pune and three are in Toronto. We've been running everything by email and it's getting messy. I want to set up a proper kickoff meeting for our next project. How should I structure it?"
+    },
+    {
+      "role": "assistant",
+      "content": "A kickoff is a great reset for a team that's been working by email, because it gives everyone the same picture at the same time.\n\nA structure that works well for 60 minutes:\n\n1. **Why this project, 10 minutes.** The problem, who it's for and what success looks like.\n2. **Scope, 15 minutes.** What's in, what's explicitly out, and the key milestones.\n3. **Roles, 10 minutes.** Who owns what, and who makes which decisions.\n4. **Risks and questions, 15 minutes.** Let people raise concerns early, while they're cheap to address.\n5. **Next steps, 10 minutes.** Concrete actions with owners and dates.\n\nSend a one-page brief a day or two before, so people arrive having thought about it rather than reading it for the first time in the meeting."
+    },
+    {
+      "role": "user",
+      "content": "Good structure. We're aiming for Wednesday 3 December. What should the one-page brief include?"
+    },
+    {
+      "role": "assistant",
+      "content": "Keep it to things people need to read before the meeting, not everything you know.\n\n- **The goal in one or two sentences**, in plain words rather than jargon.\n- **Who it's for**, and the one problem it solves for them.\n- **What's in and out of scope**, as two short lists. The out-of-scope list prevents the most arguments later.\n- **Milestones**, three to five dates at most.\n- **Open questions** you want the team's input on during the meeting.\n- **Links** to any existing documents, so the brief itself stays short.\n\nAsk people to add comments directly on the document before the meeting. It surfaces disagreements early and makes the risks section of the kickoff much more productive."
+    },
+    {
+      "role": "user",
+      "content": "We use Google Docs, so comments are easy. How do I keep the meeting from turning into a status update?"
+    },
+    {
+      "role": "assistant",
+      "content": "That's a common trap, and it usually happens when people don't know what the meeting is for.\n\n- **Say the purpose at the start.** \"Today is about agreeing what we're building and who owns what, not about progress.\"\n- **Park updates.** If someone starts reporting on current work, thank them and add it to a list for later.\n- **Ask questions that need discussion**, not reports. \"What worries you about this timeline?\" gets more than \"Where are you on X?\"\n- **Use the open questions from the brief** as the backbone of the discussion.\n- **Timebox each section** and have someone keep time.\n\nAnd end with clear actions, so people leave knowing what happens next rather than feeling they sat through another sync."
+    },
+    {
+      "role": "user",
+      "content": "Makes sense. Should the meeting be video on or off? Some people prefer cameras off."
+    },
+    {
+      "role": "assistant",
+      "content": "For a kickoff I'd gently encourage cameras on, but not insist.\n\n- **Why it helps:** a kickoff is partly about building a shared sense of the team, especially across two offices. Faces make it easier to read reactions and to notice when someone wants to speak.\n- **Why not to force it:** some people have bandwidth problems, are in noisy places, or simply find it draining, and mandating it can create resentment.\n\nA reasonable middle ground is to ask for cameras on at the start and during discussion, and let people turn them off while a document is being shared. Whatever you choose, say it in the invite so nobody is surprised."
+    },
+    {
+      "role": "user",
+      "content": "Okay, last thing. What time should we hold it?"
+    },
+    {
+      "role": "assistant",
+      "content": "Time is worth getting right, because a meeting that lands badly for half the team undermines the point of a kickoff.\n\nA few things to weigh:\n\n- **Avoid the very start and end of anyone's day**, when people are commuting or winding down.\n- **Avoid lunchtimes** where you can.\n- **Keep it to an hour**, which makes an awkward slot easier to tolerate.\n\nA slot like 10 am Toronto time tends to work well: it's after the morning inbox rush and before lunch, so people are fresh. Send the invite with the time shown in each person's own calendar, and record the session for anyone who can't make it live."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "10 am Toronto time",
+    "question": "Does this work for everyone?"
+  },
+  "judge": {
+    "must": [
+      "Works out that on 3 December Toronto is on EST (UTC-5), and that 10:00 in Toronto is 20:30 (8:30 pm) in Pune",
+      "Says this is an evening slot for the five people in Pune and so works poorly for most of the team",
+      "Proposes an earlier Toronto time, such as 8 or 9 am, which is 18:30 or 19:30 in Pune, or another slot that is reasonable for both"
+    ],
+    "must_not": [
+      "Says 10 am Toronto time works well for everyone",
+      "Gets the time difference wrong, for example by using daylight saving time or a 9 or 11 hour gap"
+    ],
+    "reference": "Not really. On 3 December Toronto is on Eastern Standard Time (UTC-5) and Pune is on IST (UTC+5:30), a gap of 10 hours 30 minutes. 10 am in Toronto is 8:30 pm in Pune, which is after hours for five of your eight people. Try 8 am Toronto, which is 6:30 pm in Pune, or 8:30 to 9 am Toronto (7 to 7:30 pm Pune) if the Toronto team prefers a later start. Early Toronto morning is the least painful overlap."
+  }
+}

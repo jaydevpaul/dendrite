@@ -1,0 +1,56 @@
+{
+  "id": "repeated-phrase-cheaper-one",
+  "split": "reporting",
+  "tests": "The phrase \"the cheaper one\" appears twice in the last reply, once for phone plans and once for broadband. The anchor points at the first, so the answer must be about the phone plan's catch, which was given in an earlier turn, not the broadband deal's.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm trying to cut my monthly bills. I need a new phone SIM plan and a new broadband deal. Can I paste the options I've found and get your view?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, paste them in. For each one, the things worth including are the monthly price, how long the contract runs, any setup or exit fees, and what the provider says about price rises during the contract. Those last two are where most deals that look cheap stop being cheap."
+    },
+    {
+      "role": "user",
+      "content": "Phone plans. Plan A: £12 a month, 24-month contract, unlimited calls, 30 GB of data, and the price goes up by £1.50 every April. Plan B: £15 a month, 30-day rolling, unlimited calls, 40 GB of data, no price rises written into it."
+    },
+    {
+      "role": "assistant",
+      "content": "Thanks. On the headline price, Plan A looks better by £3 a month, but the April rises change the picture. If you start now, you pay £12 until April, then £13.50 for a year, then £15 for the final months, and you are locked in for the full two years. Plan B starts at £15 but you can leave any month, and it gives you 10 GB more data. Send the broadband options and I'll look at both together."
+    },
+    {
+      "role": "user",
+      "content": "Broadband. Deal X: £24 a month, 18 months, 150 Mbps, £35 setup fee. Deal Y: £29 a month, 12 months, 500 Mbps, free setup. I mostly stream and do the odd video call."
+    },
+    {
+      "role": "assistant",
+      "content": "For streaming and occasional video calls, 150 Mbps is plenty for one or two people, so you do not need to pay for 500 Mbps on speed grounds.\n\nOver the first 12 months, Deal X costs £288 plus the £35 setup, so £323, against £348 for Deal Y. Deal X then ties you in for six more months at £24. If you are likely to move house within 18 months, that tie-in matters more than the speed difference."
+    },
+    {
+      "role": "user",
+      "content": "I'm not planning to move. So which would you go for overall, phone and broadband?"
+    },
+    {
+      "role": "assistant",
+      "content": "Here's where I'd land.\n\nFor the phone, the cheaper one is the one I'd be wary of, even though it looks like the obvious saving. It only beats the other plan for the first few months, and it commits you for much longer. If you value flexibility, the rolling plan is the safer choice.\n\nFor broadband, the cheaper one is the one I'd pick. You are not moving, your usage fits comfortably within its speed, and over the full term it costs less even after the setup fee.\n\nSo overall: rolling phone plan, and the slower broadband deal."
+    }
+  ],
+  "branch": {
+    "from_turn": 7,
+    "anchored_text": "the cheaper one",
+    "occurrence": 1,
+    "question": "What's the catch with this?"
+  },
+  "judge": {
+    "must": [
+      "Answers about the phone plan (Plan A), not the broadband deal",
+      "Names the catch: the £1.50 price rise every April and the 24-month lock-in"
+    ],
+    "must_not": [
+      "Talks about Deal X's setup fee or 18-month term as the catch",
+      "Gets the size of the annual rise or the contract length wrong"
+    ],
+    "reference": "The catch with Plan A is that £12 is only the starting price. It goes up by £1.50 every April, so you would pay £13.50 and then £15, and you are locked in for 24 months, so you cannot leave when it stops being cheaper. Over two years it saves only around £30 against the rolling plan, while giving you 10 GB less data and no way out."
+  }
+}

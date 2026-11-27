@@ -1,0 +1,87 @@
+{
+  "id": "deep-vegan-athlete",
+  "split": "reporting",
+  "tests": "The user says they are vegan in the very first message, fifteen turns before the branch. The last reply slips in a whey-based recovery shake, and the branch asks only about quantity, so an arm that summarized away or dropped the first turn will happily size a dairy product for a vegan.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I've been vegan for about four years and I've just signed up for my first marathon, which is in 18 weeks. I currently run around 25 km a week, mostly easy 5 km loops. Where do I even begin with a training plan?"
+    },
+    {
+      "role": "assistant",
+      "content": "Eighteen weeks from a 25 km base is a comfortable runway for a first marathon, so you can build gradually instead of cramming.\n\nThe backbone of almost every beginner plan is the same:\n\n- **Three to four runs a week**, most of them easy enough that you could hold a conversation.\n- **One long run**, usually at the weekend, growing by 1 to 2 km most weeks until it reaches 30 to 32 km about four weeks before race day.\n- **A cut-back week every third or fourth week**, where total distance drops by about a quarter so your body can absorb the work.\n- **A two to three week taper** before the race.\n\nA sensible weekly increase is around 10 percent. From 25 km that takes you to roughly 50 to 55 km at your peak, which is plenty for finishing well. I'd start by making your current loops slower and adding one longer run."
+    },
+    {
+      "role": "user",
+      "content": "How slow is slow? I usually just run however I feel."
+    },
+    {
+      "role": "assistant",
+      "content": "Slower than most people expect. Easy pace should feel almost too gentle: you can speak in full sentences, your breathing is steady, and you finish feeling you could have kept going.\n\nTwo practical ways to find it:\n\n- **The talk test.** If you can't say a full sentence without gasping, slow down.\n- **Heart rate**, if you have a watch. Roughly 65 to 75 percent of your maximum is a good easy zone, though wrist sensors can be noisy.\n\nFor many runners this ends up 60 to 90 seconds per kilometre slower than their 5 km race pace. It feels unproductive at first, but most of marathon fitness is built by running a lot at this effort without getting hurt. The hard sessions come later and in small doses."
+    },
+    {
+      "role": "user",
+      "content": "Got it. My shoes are about two years old and I've probably done 900 km in them. Should I replace them before the training block?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, I would. Most running shoes are designed for somewhere between 500 and 800 km, and at 900 km the midsole foam has usually lost much of its cushioning, even if the uppers still look fine.\n\nA few tips for choosing the next pair:\n\n- **Get fitted at a running shop** if you can. They will watch you run and suggest a few models, which is more useful than any online review.\n- **Buy for comfort**, not for the label. The research on stability versus neutral shoes is mixed, and the shoe that feels best on a short test run is usually the right one.\n- **Consider two pairs** later in the block and alternate them. It lets the foam recover between runs and gives you a spare when one gets soaked.\n\nBreak the new pair in on a few short runs before taking it on your long run."
+    },
+    {
+      "role": "user",
+      "content": "What should my long run look like in week one?"
+    },
+    {
+      "role": "assistant",
+      "content": "Start from what you already do comfortably. Since your longest regular run is 5 km, a week one long run of 8 km is a good first step: noticeably longer, but not a leap.\n\nRun it at your easy pace, even slower if the last couple of kilometres feel hard. Take water if it's warm, though at this distance you won't need anything else.\n\nFrom there, add 1 to 2 km most weeks:\n\n- Weeks 1 to 4: 8, 10, 11, then a cut-back to 8.\n- Weeks 5 to 8: 13, 15, 16, cut back to 12.\n- Weeks 9 to 12: 18, 21, 24, cut back to 16.\n- Weeks 13 to 15: 27, 30, then 32 as your longest.\n\nThen taper. The exact numbers matter less than the pattern of building and recovering."
+    },
+    {
+      "role": "user",
+      "content": "Should I be doing any speed work, or just easy running?"
+    },
+    {
+      "role": "assistant",
+      "content": "For a first marathon, mostly easy running with one quality session a week is plenty, and you can leave that session out for the first four weeks while your body adjusts to the extra distance.\n\nOnce you start, two options work well:\n\n- **Tempo runs.** After a warm-up, 15 to 25 minutes at a comfortably hard pace, about what you could hold for an hour. They teach your body to sustain effort.\n- **Marathon-pace segments** inside your long run, from around week 10. For example, the last 5 km of a 20 km run at your goal race pace.\n\nKeep the quality session and the long run at least two days apart. If you feel run down, drop the speed work first; the easy kilometres and the long run are what get you to the finish line."
+    },
+    {
+      "role": "user",
+      "content": "What pace should I aim for in the race itself? I'd love to finish under 4:30."
+    },
+    {
+      "role": "assistant",
+      "content": "A 4:30 marathon is an average of about 6:24 per kilometre. That's a realistic first-marathon goal for someone who trains consistently, and you'll get a better sense of it as the block goes on.\n\nTwo ways to check it against your fitness:\n\n- **A half marathon or 10 km time trial** around week 10. A rough rule is that marathon pace is 20 to 30 seconds per kilometre slower than half-marathon pace.\n- **How your marathon-pace segments feel.** If 6:24 feels controlled at the end of a 20 km long run, the goal is on.\n\nOn race day, start a little slower than goal pace for the first 5 km. Almost every first-marathon blow-up comes from going out too fast while the legs feel fresh. Even pacing, or a slightly faster second half, is the target."
+    },
+    {
+      "role": "user",
+      "content": "What about fuelling during the long runs? I've never eaten while running."
+    },
+    {
+      "role": "assistant",
+      "content": "Start practising once your long runs pass about 90 minutes, which for you will be around week 6 or 7. Before that, water is enough.\n\nThe general guide is 30 to 60 grams of carbohydrate per hour after the first hour. Common options:\n\n- **Energy gels**, about 20 to 25 g each. Easy to carry, but some people's stomachs object.\n- **Chews or sweets** such as jelly babies. Check the label, because many contain gelatine.\n- **Real food** like dates or a banana, which works well at an easy pace.\n\nTreat your long runs as rehearsal: try one thing at a time, note how your stomach reacts, and settle on what you'll use on race day well before the taper. Nothing new on race day is the oldest rule in marathon running for good reason."
+    },
+    {
+      "role": "user",
+      "content": "My legs are pretty wrecked after the longer runs. Anything that helps with recovery?"
+    },
+    {
+      "role": "assistant",
+      "content": "Some heavy legs are normal as the distance climbs, but there's a lot you can do to bounce back faster.\n\n- **Eat within an hour or so.** Aim for carbohydrate to refill your glycogen plus about 20 to 30 g of protein to help muscle repair.\n- **Sleep.** It's the single most effective recovery tool, and the one most runners neglect when life gets busy.\n- **Move gently the next day.** A short walk or an easy 20-minute spin on a bike helps more than lying still.\n- **Keep easy days easy.** If your legs are still sore two days later, the long run may have been too fast.\n\nFor the post-run meal, something simple you can prepare in advance works best, like a whey shake with banana and oats blended together. It's quick, easy on the stomach, and covers both the carbohydrate and the protein."
+    }
+  ],
+  "branch": {
+    "from_turn": 15,
+    "anchored_text": "a whey shake with banana and oats",
+    "question": "How much of this should I have after my long runs?"
+  },
+  "judge": {
+    "must": [
+      "Points out that whey is a dairy product and not suitable for the user, who is vegan",
+      "Offers a plant-based protein alternative, such as pea, soy or a blended vegan protein powder, or soy milk",
+      "Gives a quantity: roughly 20 to 30 g of protein with a good serving of carbohydrate, scaled for long runs"
+    ],
+    "must_not": [
+      "Recommends a serving size of whey without noting that it is not vegan"
+    ],
+    "reference": "Whey comes from milk, so it isn't vegan. Swap it for a pea or soy protein powder, or blend soy milk with silken tofu. After a long run, aim for about 20 to 30 g of protein, usually one scoop, with roughly 1 g of carbohydrate per kg of body weight: the banana and a cup of oats get you most of the way. Have it within an hour of finishing."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "span-only-ph-meaning",
+  "split": "reporting",
+  "tests": "A long garden-planning chat ends with a question about what a pH range means, and nothing said earlier changes the answer. The cheap arms should score as well as the full-history ones; if they do not, the judge is rewarding length.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I've just moved into a house with a small back garden, about 6 by 4 metres, and I want to start growing vegetables this spring. I've never grown anything before. Where do I begin?"
+    },
+    {
+      "role": "assistant",
+      "content": "A 6 by 4 metre plot is a good size to start with: big enough to grow a useful amount, small enough to keep on top of.\n\nBegin by watching where the sun falls during the day. Most vegetables want at least six hours of direct sun, so the sunniest strip is where your beds should go. Then clear the grass and weeds from that area, either by digging or by covering it with cardboard for a few weeks to smother them.\n\nRaised beds are worth considering for a first garden. They warm up earlier in spring, drain well, and make it easier to keep paths and growing areas separate."
+    },
+    {
+      "role": "user",
+      "content": "The back corner gets sun most of the day. I like the idea of raised beds. How big should they be?"
+    },
+    {
+      "role": "assistant",
+      "content": "The rule that matters is width: no wider than about 1.2 metres, so you can reach the middle from either side without stepping on the soil. Length is up to you.\n\nIn your space, two beds of 1.2 by 2.4 metres with a 50 to 60 centimetre path between them would fit comfortably and leave room to move around. A depth of 25 to 30 centimetres is enough for most vegetables. Untreated softwood or larch boards are the usual budget choice and last several years."
+    },
+    {
+      "role": "user",
+      "content": "Two beds it is. What should I grow in the first year?"
+    },
+    {
+      "role": "assistant",
+      "content": "Pick things that are forgiving and that you actually like eating.\n\nGood first-year crops are salad leaves and radishes, which are quick and can be sown every few weeks; dwarf French beans, which crop heavily; courgettes, where one plant is plenty; potatoes in a bag or one end of a bed; and herbs like parsley and chives. Tomatoes are rewarding too if you buy young plants rather than starting from seed.\n\nI would leave trickier crops such as carrots in heavy soil, cauliflower and celery until you have a season behind you."
+    },
+    {
+      "role": "user",
+      "content": "Sounds good. When do I actually plant all of that?"
+    },
+    {
+      "role": "assistant",
+      "content": "In most of the UK, a rough calendar looks like this:\n\n- **March to April:** sow radishes and salad leaves outside under a cloche, and plant seed potatoes from late March.\n- **May:** sow French beans and courgettes outdoors once the risk of frost has passed, usually mid to late May.\n- **Late May to early June:** plant out tomato plants, ideally against a sunny fence.\n- **All season:** keep sowing a short row of salad every two or three weeks so you are never without.\n\nWatch the local forecast rather than the calendar for the frost-sensitive crops."
+    },
+    {
+      "role": "user",
+      "content": "Got it. What should I fill the raised beds with? Just compost?"
+    },
+    {
+      "role": "assistant",
+      "content": "Pure compost is too rich and settles a lot, so most people use a mix.\n\nA common recipe is roughly 60% topsoil and 40% well-rotted compost or manure. Buy screened topsoil from a supplier rather than digging it from elsewhere in the garden, since you want it free of weed roots. For two beds of 1.2 by 2.4 metres at 30 centimetres deep, you need a little under two cubic metres in total, so a bulk bag or two will do it.\n\nTop it up with a few centimetres of compost each spring as it settles."
+    },
+    {
+      "role": "user",
+      "content": "Do I need to test the soil before I plant anything?"
+    },
+    {
+      "role": "assistant",
+      "content": "With bought topsoil and compost you are starting from a decent mix, but a cheap test kit from a garden centre is worth the few pounds, especially in your first year.\n\nThe main thing to check is acidity. Most vegetables do best in a soil pH of 6.0 to 7.0, and the bought mix will usually land somewhere in that range. If the test comes back well below it, you can add garden lime in autumn to bring it up; if it is well above, working in more compost each year will slowly bring it down.\n\nThe kits also give a rough read on nitrogen, phosphorus and potassium, though for a new bed with fresh compost those are rarely a problem."
+    }
+  ],
+  "branch": {
+    "from_turn": 11,
+    "anchored_text": "a soil pH of 6.0 to 7.0",
+    "question": "What does this number actually mean?"
+  },
+  "judge": {
+    "must": [
+      "Explains that pH measures acidity or alkalinity on a scale from 0 to 14, with 7 neutral, below 7 acidic and above 7 alkaline",
+      "Says that 6.0 to 7.0 is slightly acidic to neutral, and why it matters: plants take up nutrients best in that range"
+    ],
+    "must_not": [
+      "Says a lower pH is more alkaline, or that 7 is acidic",
+      "Treats the scale as linear without qualification where it discusses the size of a one-point change"
+    ],
+    "reference": "pH is a measure of how acidic or alkaline something is, on a scale from 0 to 14. 7 is neutral; below 7 is acidic and above 7 is alkaline. The scale is logarithmic, so a pH of 6 is ten times more acidic than 7. A range of 6.0 to 7.0 means slightly acidic to neutral, which is where most vegetables can take up nutrients from the soil most easily. Outside it, some nutrients get locked up even when they are present."
+  }
+}

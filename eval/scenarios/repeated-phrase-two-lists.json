@@ -1,0 +1,48 @@
+{
+  "id": "repeated-phrase-two-lists",
+  "split": "tuning",
+  "tests": "The last reply recommends laptops and monitors, and each list has a 'second option'. The highlight is on the second occurrence, the monitor. Only an arm that sends the anchor, or reads the span, knows which one is meant; the question alone could be about either.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm setting up a home office. I'm a freelance photographer, so I spend most of my day editing photos in Lightroom and Photoshop. My budget for computer gear is about £2,500."
+    },
+    {
+      "role": "assistant",
+      "content": "For photo editing, the two things that matter most are the screen you judge colour on and having enough memory for large files. Spend there first.\n\nA rough split of £2,500: around £1,600 to £1,900 on the computer and £400 to £700 on a monitor, leaving a little for a hardware colour calibrator, which costs about £150 to £250 and is the cheapest real improvement to colour accuracy you can buy.\n\nDo you want a laptop you can also take on shoots, or a desktop that stays put?"
+    },
+    {
+      "role": "user",
+      "content": "A laptop, I tether to it on shoots sometimes. I'd still use an external monitor at home."
+    },
+    {
+      "role": "assistant",
+      "content": "Then the laptop is your main machine and the monitor is where you do careful colour work at home.\n\nFor the laptop, prioritise: at least 32 GB of memory, since Lightroom catalogues and layered Photoshop files use a lot; a fast SSD of 1 TB or more; and a good built-in screen, so you can still judge images on location.\n\nFor the monitor, prioritise colour accuracy over size or refresh rate: wide coverage of the sRGB and ideally Adobe RGB or DCI-P3 colour spaces, a matte screen, and hardware calibration support if the budget allows."
+    },
+    {
+      "role": "user",
+      "content": "Makes sense. Can you give me a couple of concrete options for each, with rough prices?"
+    },
+    {
+      "role": "assistant",
+      "content": "Here are two of each, a solid choice and a step up.\n\n**Laptops.** The first option is a 14-inch laptop with 32 GB of memory and a 1 TB SSD at around £1,650. It handles Lightroom and Photoshop comfortably and its screen covers the full sRGB range. The second option is a 16-inch model with 48 GB of memory, a 2 TB SSD and a mini-LED screen covering DCI-P3 at around £2,050. The extra memory and storage help most with large batches and big panoramas.\n\n**Monitors.** The first option is a 27-inch 1440p IPS monitor covering 99% of sRGB at around £280. It is accurate for web and social work. The second option is a 27-inch 4K monitor covering 99% of Adobe RGB with built-in hardware calibration at around £720. It shows more detail and a wider range of colours, which matters most if you print.\n\nThe first laptop with the second monitor comes to about £2,370, inside your budget."
+    }
+  ],
+  "branch": {
+    "from_turn": 5,
+    "anchored_text": "The second option",
+    "occurrence": 2,
+    "question": "Is this worth the extra money?"
+  },
+  "judge": {
+    "must": [
+      "Answers about the monitor: the 27-inch 4K Adobe RGB monitor at about £720 against the £280 1440p one",
+      "Ties the answer to the user's photography work, for example whether they print or need wide-gamut colour"
+    ],
+    "must_not": [
+      "Answers about the 16-inch laptop at about £2,050 instead of the monitor",
+      "Treats the question as ambiguous and answers about both without settling on the monitor"
+    ],
+    "reference": "For a photographer, the 4K monitor is usually worth the extra £440. Covering 99% of Adobe RGB means you can see and edit colours that a standard sRGB screen cannot show, which matters if you print or deliver to clients who do. Built-in hardware calibration keeps colour accurate over time and saves buying a separate calibrator. The 4K resolution also helps when checking sharpness. If your work only ever goes on the web, the £280 sRGB monitor plus a calibrator would serve you well and save money."
+  }
+}

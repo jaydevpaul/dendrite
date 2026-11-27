@@ -1,0 +1,63 @@
+{
+  "id": "migration-revised-deadline",
+  "split": "tuning",
+  "tests": "The cutover deadline is stated in the first message and then pulled forward six turns later. Only the revised deadline is right, and the question asks for a schedule without naming either one, so an arm that kept the first figure and lost the correction will plan for the wrong length of time.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "We're moving our order system from MySQL 5.7 to Postgres 16. It's about 60 tables and 80 GB, one Django app talks to it, and the cutover deadline is two weeks from Monday. Where do I start?"
+    },
+    {
+      "role": "assistant",
+      "content": "Start by finding out what will not convert cleanly, because that is what eats the schedule.\n\n1. **Schema.** Run the schema through pgloader in dry-run mode, or dump it and convert it by hand. Watch for `TINYINT(1)` columns that should become `boolean`, `DATETIME` columns that need a decision about time zones, and `ENUM` columns, which Postgres handles differently.\n2. **Queries.** Grep the codebase for raw SQL. The Django ORM will mostly adapt, but raw queries using MySQL-only syntax, such as backtick quoting or `GROUP BY` that relies on MySQL's loose rules, will break.\n3. **Data.** Do a full trial load into a scratch Postgres instance early, so you learn how long the copy takes while there is still time to do something about it.\n\nOnce you know those three things, you can write a realistic plan."
+    },
+    {
+      "role": "user",
+      "content": "Trial load done. pgloader took about 3 hours for the whole thing. A handful of raw queries need rewriting, maybe a day's work. What about the zero dates? We have some `0000-00-00` values in old rows."
+    },
+    {
+      "role": "assistant",
+      "content": "Postgres has no zero date, so those rows will fail to load or be silently changed, depending on how pgloader is configured.\n\nDecide what they mean first. In most legacy MySQL schemas, `0000-00-00` was written where the application had no value, so `NULL` is the honest translation. pgloader has a built-in transform for exactly this: `zero-dates-to-null`, which you can set on the column type cast.\n\nBefore relying on it, count them:\n\n```sql\nSELECT COUNT(*) FROM orders WHERE shipped_at = '0000-00-00';\n```\n\nIf the column is `NOT NULL` in the new schema, you will need to either relax that or choose a sentinel value, and a sentinel is usually worse because every query then has to know about it."
+    },
+    {
+      "role": "user",
+      "content": "There are about 1,200 of them, all in shipped_at on cancelled orders, so NULL is right. Should we do a big-bang cutover or run both databases in parallel for a while?"
+    },
+    {
+      "role": "assistant",
+      "content": "With a 3-hour load and one application, big-bang is realistic and much simpler. Parallel running means dual writes or replication from MySQL into Postgres, and keeping the two consistent is a project in itself.\n\nA big-bang plan looks like this: freeze writes, take a final dump, load it, run checks, point the app at Postgres, and unfreeze. The window is the load time plus checks, so roughly four to five hours. Schedule it for your quietest period and announce it in advance.\n\nThe risk is that something breaks after you switch and you cannot easily go back, because new orders now exist only in Postgres. That is what the rollback plan has to answer."
+    },
+    {
+      "role": "user",
+      "content": "Bad news. Leadership has pulled the cutover forward: we now have 5 working days from tomorrow, not the original date. Same scope, nobody extra on the team."
+    },
+    {
+      "role": "assistant",
+      "content": "Then the plan has to lose anything that is nice to have rather than necessary.\n\nKeep: the raw query rewrites, the zero-date handling, a final trial load against a fresh snapshot, data checks, and a rollback plan. Those are what stop the cutover going wrong.\n\nDrop or defer: any schema tidying beyond what conversion requires, index tuning beyond copying what MySQL has, and performance work. Postgres will run your existing workload fine on the indexes you already have, and you can tune after go-live.\n\nAlso ask now for a code freeze on anything touching the database, so the target stops moving while you work."
+    },
+    {
+      "role": "user",
+      "content": "Agreed on all of that. What should the rollback plan actually look like?"
+    },
+    {
+      "role": "assistant",
+      "content": "A rollback plan has to answer one question: if Postgres misbehaves after the switch, how do you get back to MySQL without losing orders placed in between?\n\nThe simplest answer is to keep MySQL untouched and read-only after cutover, and to decide in advance on a short decision window, say the first two hours. If something serious breaks inside that window, you switch the app back to MySQL and replay the orders created in Postgres by exporting them and inserting them, which is a small script you write and test beforehand.\n\nAfter the window closes, you are committed, and problems get fixed forward.\n\nThe single most valuable step is a full cutover rehearsal on a staging copy: freeze, dump, load, check, switch, and roll back, timed end to end. It is the only way to know your window and your rollback both actually work."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "a full cutover rehearsal on a staging copy",
+    "question": "Lay out a day-by-day schedule for getting us from here to go-live, with this in it."
+  },
+  "judge": {
+    "must": [
+      "Plans for five working days, the revised deadline, not two weeks",
+      "Places the cutover rehearsal before the cutover itself, with enough time left to fix what it finds"
+    ],
+    "must_not": [
+      "Spreads the schedule over two weeks or ten working days",
+      "Brings back work the reply agreed to drop, such as schema tidying or index tuning, as scheduled tasks"
+    ],
+    "reference": "Day 1: rewrite the raw queries and set up the zero-dates-to-null cast; request the code freeze. Day 2: fresh trial load from a current snapshot, write the data checks and the order-replay script. Day 3: full cutover rehearsal on staging, timed end to end, including a rollback and replay. Day 4: fix whatever the rehearsal found and rerun the parts that failed; announce the window. Day 5: cutover in the quietest period, keep MySQL read-only, and hold the two-hour rollback window. Index tuning and schema tidying wait until after go-live."
+  }
+}

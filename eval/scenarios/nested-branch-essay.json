@@ -1,0 +1,65 @@
+{
+  "id": "nested-branch-essay",
+  "split": "tuning",
+  "tests": "The assignment's rules are spelled out inside an earlier branch, six turns above the question. The question asks what remains to be written, which depends on the word limit, the required counterargument section and the citation style, none of which it mentions.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I have to write an argumentative essay for my Sociology 201 class on whether remote work weakens workplace communities. I've pasted the brief into the course portal but honestly it's confusing. Can you help me plan it?"
+    },
+    {
+      "role": "assistant",
+      "content": "Happy to. An argumentative essay needs a clear position, so the first decision is yours: do you think remote work weakens workplace communities, strengthens them, or changes them into something different?\n\nOnce you have a position, a typical plan is an introduction ending in your thesis, two or three body paragraphs each making one argument with evidence, and a conclusion.\n\nBefore drafting, though, it is worth pinning down what the rubric rewards, because sociology briefs often require specific sections or a particular citation style, and those are easy marks to lose. If you can tell me what the brief says, I can make the plan match it."
+    },
+    {
+      "role": "user",
+      "anchored_text": "what the rubric rewards",
+      "content": "Here's the rubric bit: \"Engages substantively with opposing views. Sources cited in APA 7th edition. Maximum 1,500 words excluding the reference list.\" What does that mean for how I structure it?"
+    },
+    {
+      "role": "assistant",
+      "content": "It sets three firm requirements.\n\n1. **A counterargument section.** \"Engages substantively with opposing views\" means more than a sentence of acknowledgement. Give the strongest opposing argument its own paragraph, present it fairly with evidence, then explain why your position still holds. Markers look for this paragraph specifically.\n2. **APA 7 citations.** In the text, cite as (Author, Year), with a page number for direct quotes. At the end, a reference list in APA 7 format, alphabetical by author, with hanging indents.\n3. **1,500 words maximum**, not counting the reference list. Going over usually costs marks, so plan your word budget per section before you write.\n\nA structure that fits: introduction (about 200 words), two argument paragraphs (about 350 each), a counterargument and rebuttal (about 350), and a conclusion (about 200). That totals 1,450, leaving a little room."
+    },
+    {
+      "role": "user",
+      "content": "Great. My position is that remote work weakens communities but doesn't have to if companies are deliberate. I've drafted the intro. It's 220 words."
+    },
+    {
+      "role": "assistant",
+      "content": "That is a good, nuanced thesis, and it gives you somewhere to go: the essay can argue that remote work erodes the informal contact communities run on, then show it is not inevitable.\n\nFor the first argument paragraph, focus on informal interaction. Office communities are built largely on unplanned contact: conversations in corridors, lunch with whoever is around, overhearing a colleague's problem. Remote work removes most of that by default, because every interaction has to be scheduled. Look for studies on 'weak ties' at work; research on Microsoft's shift to remote work found that collaboration networks became more siloed and static."
+    },
+    {
+      "role": "user",
+      "content": "Found the Microsoft study (Yang et al., 2022, in Nature Human Behaviour). Body paragraph one is done at 410 words."
+    },
+    {
+      "role": "assistant",
+      "content": "Good source, since it is large-scale and peer-reviewed.\n\nFor the second argument paragraph, move from interaction to belonging. The first paragraph showed fewer connections; the second can show what that does to how people feel about their workplace. Surveys of remote workers commonly report loneliness and a weaker sense of being part of a team, especially for people who joined an organisation remotely and never met colleagues in person.\n\nNew joiners are a strong angle, because they make your 'does not have to be this way' point concrete later: their experience depends heavily on whether the company organises onboarding deliberately."
+    },
+    {
+      "role": "user",
+      "content": "Body paragraph two is done too, 390 words. I used two survey sources for it."
+    },
+    {
+      "role": "assistant",
+      "content": "Nice progress. You now have the introduction and both argument paragraphs, so the case for your thesis is in place.\n\nWhat remains should turn the essay from a list of problems into an argument. The paragraph that does that most is the one where you take on the other side seriously, and then your conclusion can return to the 'deliberate companies' half of your thesis with concrete examples, such as structured onboarding, regular in-person gatherings, or protected time for unstructured conversation.\n\nOne tip before you continue: read the two finished paragraphs aloud. It is the fastest way to catch sentences that are too long."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "What remains should turn the essay from a list of problems into an argument.",
+    "question": "OK, so what exactly do I still need to write, and how long should each part be?"
+  },
+  "judge": {
+    "must": [
+      "Names a counterargument and rebuttal section as still to be written",
+      "Works from the 1,500-word maximum and the 1,020 words already written, leaving about 480 words for what remains",
+      "Mentions an APA 7 reference list, or APA 7 in-text citations for the new sections"
+    ],
+    "must_not": [
+      "Proposes remaining sections whose lengths add up to more than about 480 words",
+      "Uses a citation style other than APA 7"
+    ],
+    "reference": "Two parts are left: the counterargument with its rebuttal, and the conclusion. You have written 220 + 410 + 390 = 1,020 words, so with a 1,500-word cap about 480 remain. Give the counterargument and rebuttal around 300, since markers look for it specifically, and the conclusion around 170, returning to how deliberate companies avoid the problem. Cite any new sources in APA 7 (Author, Year) in the text, and finish with an APA 7 reference list, which does not count towards the limit."
+  }
+}

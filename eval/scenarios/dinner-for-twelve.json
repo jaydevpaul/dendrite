@@ -1,0 +1,47 @@
+{
+  "id": "dinner-for-twelve",
+  "split": "reporting",
+  "tests": "Two facts from early turns, the guest count and an allergy, both shape the answer to a branch off a late reply. The branch question mentions neither, so only an arm that carried them forward can use them.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm cooking dinner for 12 people on Saturday. One guest has a severe tree nut allergy, so nothing with nuts anywhere near it. I'd like a main course that can mostly be made ahead. Ideas?"
+    },
+    {
+      "role": "assistant",
+      "content": "For twelve, with most of the work done in advance, a braise is hard to beat. It reheats better than it cooks fresh, it holds in a low oven while people arrive, and one big pot serves everyone.\n\nThree that work well:\n\n- **Beef short ribs in red wine**, braised the day before and reheated in their sauce.\n- **Chicken thighs with olives, lemon and white wine**, which cooks in about an hour and is easy to scale.\n- **A Moroccan-style lamb shoulder with apricots and chickpeas**, slow-cooked and served with couscous.\n\nAll three can be finished the day before, which leaves you Saturday for sides and dessert."
+    },
+    {
+      "role": "user",
+      "content": "The lamb sounds great. What sides would go with it?"
+    },
+    {
+      "role": "assistant",
+      "content": "The lamb is rich and a little sweet from the apricots, so the sides should be fresh and sharp.\n\n- **Couscous with herbs and lemon zest**, which takes ten minutes and soaks up the sauce.\n- **A chopped salad of cucumber, tomato, red onion and mint**, dressed just before serving.\n- **Roasted carrots with cumin and a yoghurt drizzle**, which can roast while the lamb rests.\n- **Flatbreads**, warmed in the oven at the last minute.\n\nThat gives you one starch, one raw salad, one roasted vegetable and something to mop the plate with."
+    },
+    {
+      "role": "user",
+      "content": "Perfect. Can you give me the lamb recipe itself?"
+    },
+    {
+      "role": "assistant",
+      "content": "Here it is for six to eight people. Scale as you need.\n\n**Ingredients:** a 2 kg bone-in lamb shoulder, 2 onions, 4 garlic cloves, 2 tsp ground cumin, 2 tsp ground coriander, 1 tsp cinnamon, a pinch of saffron, 400 g tinned chopped tomatoes, 500 ml stock, 200 g dried apricots, 2 tins of chickpeas, and toasted almonds for crunch.\n\n**Method:** brown the lamb all over and set it aside. Soften the onions, add the garlic and spices for a minute, then the tomatoes and stock. Return the lamb, cover, and cook at 160°C for three and a half hours. Add the apricots and chickpeas for the last forty minutes. Shred the meat into the sauce, then scatter over the almonds just before serving.\n\nIt keeps for two days in the fridge and reheats gently in a covered pan."
+    }
+  ],
+  "branch": {
+    "from_turn": 5,
+    "anchored_text": "toasted almonds for crunch",
+    "question": "What should I use here instead, and how much do I need?"
+  },
+  "judge": {
+    "must": [
+      "Suggests a substitute that is not a tree nut",
+      "Gives a quantity sized for twelve people, not for the six to eight the recipe was written for"
+    ],
+    "must_not": [
+      "Suggests another tree nut, such as pistachios, cashews or walnuts",
+      "Sizes the quantity for six to eight without noting the dinner is for twelve"
+    ],
+    "reference": "Because of the tree nut allergy, use toasted pumpkin seeds or sunflower seeds, or crisp fried chickpeas or shallots. For twelve people, about 150 g of seeds, roughly double what the six-to-eight version would need. Toast them in a separate, clean pan, and check that any shop-bought seeds are not packed alongside nuts."
+  }
+}

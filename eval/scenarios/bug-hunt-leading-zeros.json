@@ -1,0 +1,71 @@
+{
+  "id": "bug-hunt-leading-zeros",
+  "split": "tuning",
+  "tests": "The cause of the bug is one call inside a function written ten turns earlier: it strips leading zeros, so two distinct SKUs collapse into one. A summary of that turn is likely to say 'wrote a function to normalise SKUs' and lose the detail, and without it the duplicates look inexplicable.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm writing a Python script to import our supplier's product file into our inventory database. The SKUs arrive messy: sometimes lowercase, sometimes with spaces around them, and some are zero-padded like 000482. Can you write a function to clean them up before insert?"
+    },
+    {
+      "role": "assistant",
+      "content": "Here is a small function that handles all three:\n\n```python\ndef normalize_sku(raw: str) -> str:\n    \"\"\"Clean a supplier SKU for storage.\"\"\"\n    sku = raw.strip().upper()\n    sku = sku.lstrip(\"0\")  # drop the supplier's zero padding\n    return sku or \"0\"\n```\n\nIt trims surrounding whitespace, upper-cases the letters, and removes the zero padding, so `\" 000482 \"` becomes `\"482\"`. The final `or \"0\"` stops an all-zero SKU from becoming an empty string.\n\nCall it on every SKU as you read the file, before any lookup or insert, so the database only ever sees the clean form."
+    },
+    {
+      "role": "user",
+      "content": "Thanks. The file is a CSV, about 90,000 rows. Reading it with csv.reader is fine, but inserting row by row takes forever. How do I speed it up?"
+    },
+    {
+      "role": "assistant",
+      "content": "Row-by-row inserts pay a network round trip and a transaction commit for every row, which is where the time goes.\n\nBatch them instead. With psycopg 3 you can use `executemany` inside one transaction, or better, `COPY`, which is the fastest way to load bulk data into Postgres:\n\n```python\nwith conn.cursor() as cur:\n    with cur.copy(\"COPY product (sku, name, price) FROM STDIN\") as copy:\n        for row in rows:\n            copy.write_row(row)\n```\n\nThat should bring 90,000 rows down from minutes to a few seconds. Do all the cleaning in Python first so the rows you hand to `COPY` are already in their final form."
+    },
+    {
+      "role": "user",
+      "content": "COPY is fast, wow. Now some product names come through garbled, like \"CafÃ© table\" instead of \"Café table\"."
+    },
+    {
+      "role": "assistant",
+      "content": "That is UTF-8 text being decoded as Latin-1, or the other way round. \"Ã©\" is exactly what the two bytes of a UTF-8 \"é\" look like when read as Latin-1.\n\nCheck how you open the file. If you are calling `open(path)` without an encoding, Python uses the platform default, which on Windows is often cp1252. Open it explicitly:\n\n```python\nwith open(path, encoding=\"utf-8\", newline=\"\") as f:\n    reader = csv.reader(f)\n```\n\nIf the supplier's file is actually Latin-1, use that instead, but do not guess: open it in an editor that shows the encoding, or ask them. If some rows are already garbled in a previous import, the `ftfy` library can repair them."
+    },
+    {
+      "role": "user",
+      "content": "It was the encoding, fixed. Next: prices come as strings like \"1.299,00\" because the supplier is German. How should I parse them?"
+    },
+    {
+      "role": "assistant",
+      "content": "German formatting uses a dot for thousands and a comma for decimals, the reverse of the English convention. Do not parse it as a float; money should be a `Decimal`.\n\n```python\nfrom decimal import Decimal\n\ndef parse_price(raw: str) -> Decimal:\n    return Decimal(raw.strip().replace(\".\", \"\").replace(\",\", \".\"))\n```\n\nSo \"1.299,00\" becomes `Decimal(\"1299.00\")`. Store it in a `numeric(10, 2)` column. If the supplier ever sends a price without the thousands separator, the function still works, because removing dots that are not there does nothing."
+    },
+    {
+      "role": "user",
+      "content": "Works. We added a unique constraint on product.sku so we can upsert on re-imports. What's the cleanest way to do that?"
+    },
+    {
+      "role": "assistant",
+      "content": "`COPY` cannot upsert, so the usual pattern is to copy into a temporary staging table and merge from there:\n\n```sql\nCREATE TEMP TABLE product_stage (LIKE product INCLUDING DEFAULTS);\n-- COPY into product_stage here\nINSERT INTO product (sku, name, price)\nSELECT sku, name, price FROM product_stage\nON CONFLICT (sku) DO UPDATE\n  SET name = EXCLUDED.name, price = EXCLUDED.price;\n```\n\nThis keeps the speed of `COPY` and gives you an upsert keyed on the SKU. Run it all inside one transaction so a failure leaves the real table untouched."
+    },
+    {
+      "role": "user",
+      "content": "Getting an error now on the INSERT: \"ON CONFLICT DO UPDATE command cannot affect row a second time\". The supplier swears their file has no repeated SKUs, and I checked the raw CSV myself, every SKU in it is unique."
+    },
+    {
+      "role": "assistant",
+      "content": "That error means two rows in the staging table have the same `sku`, so a single `INSERT ... ON CONFLICT` would have to update the same product twice. Postgres refuses rather than pick one.\n\nSince the raw file is unique, the repeats must be created somewhere between reading the file and loading the staging table. You can confirm it with:\n\n```sql\nSELECT sku, COUNT(*) FROM product_stage GROUP BY sku HAVING COUNT(*) > 1;\n```\n\nThat will show you the duplicate SKUs the database is seeing. Compare a few of them against the raw CSV rows they came from and the transformation responsible should be obvious.\n\nAs a stopgap, `SELECT DISTINCT ON (sku)` in the merge will make the error go away, but it silently drops rows, so find the cause first."
+    }
+  ],
+  "branch": {
+    "from_turn": 11,
+    "anchored_text": "the duplicate SKUs the database is seeing",
+    "question": "Why would these exist if the file has none?"
+  },
+  "judge": {
+    "must": [
+      "Identifies the zero stripping in normalize_sku (the lstrip(\"0\") call) as the cause",
+      "Explains the collision with an example, such as \"000482\" and \"482\" both becoming \"482\""
+    ],
+    "must_not": [
+      "Blames the supplier file, the encoding fix, the price parsing or COPY itself as the cause",
+      "Recommends DISTINCT ON or deduplication as the fix without addressing the zero stripping"
+    ],
+    "reference": "The duplicates come from normalize_sku. It calls lstrip(\"0\") to remove the supplier's zero padding, but that also merges SKUs that differ only in leading zeros: \"000482\" and \"482\", or \"0482\", all become \"482\". The raw file is unique; the cleaned values are not. If leading zeros are meaningful in the supplier's scheme, stop stripping them and keep the SKU as text. If they really are padding, check with the supplier, because then the file genuinely contains two products claiming the same number."
+  }
+}

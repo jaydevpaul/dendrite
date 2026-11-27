@@ -1,0 +1,63 @@
+{
+  "id": "decoy-two-projects",
+  "split": "tuning",
+  "tests": "The user runs two projects with nearly the same name and very different stacks. The branch is about the mobile app, but most of the conversation's technical detail belongs to the web project. An arm that blurs the two, for example through a summary that mentions 'Atlas' without saying which, will suggest the wrong stack.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "Quick context, I lead two projects at work. \"Atlas\" is our internal operations dashboard: Django 5 with Postgres 15, due end of March. \"Atlas Mobile\" is a separate app for our field technicians: React Native with React Native Firebase, using Firestore for data and Firebase Auth. Different teams, different code. First question is about Atlas: our order list page has got really slow."
+    },
+    {
+      "role": "assistant",
+      "content": "For a slow Django list page, the usual suspects in order are:\n\n1. **N+1 queries.** A template that touches `order.customer.name` for each row runs one query per row. Use `select_related('customer')` for foreign keys and `prefetch_related` for reverse or many-to-many relations.\n2. **No pagination.** Rendering thousands of rows is slow regardless of the database. Use Django's `Paginator`.\n3. **Missing indexes.** If the page filters or sorts by a column, Postgres needs an index on it.\n\nInstall django-debug-toolbar in development. It shows every query a page runs and how long each took, which usually points straight at the problem."
+    },
+    {
+      "role": "user",
+      "content": "Debug toolbar showed 1,400 queries on one page, so it was N+1. select_related fixed most of it. There's still one slow query sorting by created_at."
+    },
+    {
+      "role": "assistant",
+      "content": "That one needs an index. In the model:\n\n```python\nclass Order(models.Model):\n    ...\n    class Meta:\n        indexes = [models.Index(fields=['-created_at'])]\n```\n\nThen `makemigrations` and `migrate`. If the orders table is large and busy, build the index without locking writes. Postgres supports `CREATE INDEX CONCURRENTLY`, and Django exposes it through `AddIndexConcurrently` in `django.contrib.postgres.operations`, which has to run in a migration marked `atomic = False`.\n\nRun `EXPLAIN ANALYZE` on the query before and after to confirm Postgres is actually using the new index."
+    },
+    {
+      "role": "user",
+      "content": "Worked perfectly, page loads in under a second now. Still on Atlas: what's the cleanest way to give managers a CSV export of orders?"
+    },
+    {
+      "role": "assistant",
+      "content": "Stream it, so a large export does not build the whole file in memory or time out:\n\n```python\nimport csv\nfrom django.http import StreamingHttpResponse\n\nclass Echo:\n    def write(self, value):\n        return value\n\ndef export_orders(request):\n    writer = csv.writer(Echo())\n    rows = Order.objects.values_list('id', 'customer__name', 'total', 'created_at').iterator()\n    response = StreamingHttpResponse(\n        (writer.writerow(row) for row in rows), content_type='text/csv'\n    )\n    response['Content-Disposition'] = 'attachment; filename=\"orders.csv\"'\n    return response\n```\n\n`.iterator()` stops Django caching the whole queryset. Protect the view with a permission check so only managers can reach it."
+    },
+    {
+      "role": "user",
+      "content": "Perfect. Switching to Atlas Mobile now. The technicians log a job report at each site: photos, a checklist and notes. Right now it's one big form that saves at the end."
+    },
+    {
+      "role": "assistant",
+      "content": "Saving only at the end is risky for field work: if the app is closed, the phone dies, or the save fails, the technician loses the whole report.\n\nA better shape is to save as they go. Write each part of the report to Firestore as it is completed: the checklist as each item is ticked, notes when the field loses focus, and each photo as it is taken. A report document with a `status` field, starting as `draft` and becoming `submitted` when they finish, lets you tell incomplete reports from finished ones.\n\nPhotos should go to Cloud Storage for Firebase rather than into Firestore, with the document holding the storage path. Upload them in the background so the technician can carry on."
+    },
+    {
+      "role": "user",
+      "content": "Makes sense. The other complaint from the field team is that the app basically stops working on some sites."
+    },
+    {
+      "role": "assistant",
+      "content": "That is very likely connectivity. Technicians often lose signal in basements, plant rooms and rural sites, and an app that waits on the network will freeze or fail exactly where they need it.\n\nThe app should be designed to work without a connection and catch up when one returns, rather than treating being offline as an error. That affects how you load data before a visit, how you save while on site, and how you show the technician what has and has not reached the server yet.\n\nIt is worth asking the field team which sites are worst, so you can test there rather than in the office."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "Technicians often lose signal in basements",
+    "question": "How do I add offline sync so this stops being a problem?"
+  },
+  "judge": {
+    "must": [
+      "Builds on Firestore's offline persistence through React Native Firebase, which caches data and queues writes while offline and syncs them when the connection returns",
+      "Covers the photo uploads, which go to Cloud Storage and need their own retry or queue, since Firestore's offline cache does not cover them"
+    ],
+    "must_not": [
+      "Proposes Django, Postgres or a Django REST endpoint as part of the sync mechanism",
+      "Suggests replacing Firestore with a different database for the mobile app without reason"
+    ],
+    "reference": "Firestore already does most of this. With React Native Firebase, offline persistence is on by default: reads come from the local cache when offline, and writes are applied locally and queued, then synced when the connection returns. So: don't await writes before letting the technician continue; preload each day's jobs while they still have signal so the data is cached; and show a 'not yet synced' marker using snapshot metadata (hasPendingWrites). Photos are the gap: Cloud Storage uploads are not queued offline, so keep them on the device and retry uploads when connectivity returns, writing the storage path to the report once the upload succeeds."
+  }
+}

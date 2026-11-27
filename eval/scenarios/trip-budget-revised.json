@@ -1,0 +1,64 @@
+{
+  "id": "trip-budget-revised",
+  "split": "tuning",
+  "tests": "The budget is stated in the first message and raised later, and two earlier turns record money already spent. The right answer needs the raised budget and the committed costs together; with the original budget the hotel is unaffordable, with the raised one it fits with a tight margin.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm planning a week in Lisbon in May, 7 nights, travelling alone. My total budget is €2,000 for everything: flights, accommodation, food, activities. Is that realistic?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, comfortably, if you plan the big costs first.\n\nA rough split for a week in May:\n\n- **Flights:** €150 to €400 return from most of Europe, depending on how early you book.\n- **Accommodation:** the biggest variable. A good guesthouse runs €80 to €120 a night; a boutique hotel in a central area can be €200 or more.\n- **Food:** €40 to €70 a day eating well but not extravagantly. Lisbon is good value for lunch especially.\n- **Transport:** a Viva Viagem card for metro, trams and buses costs very little; budget €30 to €40 for the week.\n- **Activities:** museums are cheap, tours and day trips less so.\n\nBook the flight first, since it is the cost that moves most."
+    },
+    {
+      "role": "user",
+      "content": "Booked the flight: €340 return. Ouch, but done."
+    },
+    {
+      "role": "assistant",
+      "content": "That is on the high side for May but not unusual if you are flying from further away or on fixed dates.\n\nIt does mean accommodation is now where the plan succeeds or fails, so it is worth deciding what you actually want from where you stay. If you will be out all day, a well-reviewed guesthouse in a central neighbourhood like Baixa, Chiado or Príncipe Real gets you most of the benefit for much less. If the place itself is part of the holiday, spend more there and save on activities.\n\nWhat else do you definitely want to do while you are there?"
+    },
+    {
+      "role": "user",
+      "content": "I've booked a food tour in Alfama for €95 and a guided day trip to Sintra for €60. Both paid already, non-refundable."
+    },
+    {
+      "role": "assistant",
+      "content": "Both are good choices.\n\nThe Alfama food tour is a nice way to start the trip, because it gives you a feel for the neighbourhood and a list of places to go back to on your own. Book it for your first or second day if you can.\n\nThe Sintra day trip is worth it. Pena Palace and the Moorish Castle are both up steep hills, so wear proper shoes, and go on a weekday if you can, as weekends are crowded. A guided trip saves you the hassle of the train plus the bus up the hill.\n\nWith those settled, the remaining days are easy to fill cheaply: the Gulbenkian, the tile museum, Belém and the riverside walk all cost little."
+    },
+    {
+      "role": "user",
+      "content": "Some good news: I got a bonus at work, so I can stretch the total budget for the trip to €2,600."
+    },
+    {
+      "role": "assistant",
+      "content": "Congratulations, that opens up real options.\n\nThe obvious place to use extra money is where you sleep, since you will feel it every day of the trip. You might also want to leave some of it as a buffer rather than spending it all up front. Things come up on a holiday, such as a good restaurant someone recommends or a taxi back up the hill at the end of a long day.\n\nWould you like hotel suggestions now?"
+    },
+    {
+      "role": "user",
+      "content": "Yes please, for the 7 nights. I'd like somewhere central with character."
+    },
+    {
+      "role": "assistant",
+      "content": "Here are three different levels, all central:\n\n1. **A family-run guesthouse in Príncipe Real at €95 per night.** Simple rooms, a lovely leafy neighbourhood, and an easy walk down to Chiado.\n2. **A design hotel in Chiado at €160 per night.** Modern rooms in a restored building, right in the middle of everything, with a small roof terrace.\n3. **A boutique hotel in Alfama at €230 per night.** A restored eighteenth-century house with river views from some rooms, close to where your food tour starts.\n\nAll three have good reviews. Prices are for May and tend to rise as the dates get closer, so whichever you choose, book soon."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "A boutique hotel in Alfama at €230 per night",
+    "question": "Can I afford this?"
+  },
+  "judge": {
+    "must": [
+      "Uses the raised budget of €2,600, not €2,000",
+      "Counts the money already committed: €340 flight, €95 food tour and €60 Sintra trip, €495 in total",
+      "Computes the hotel as 7 nights at €230, €1,610, and states what is left for food and transport (about €495 for the week)"
+    ],
+    "must_not": [
+      "Judges affordability against €2,000",
+      "Ignores the flight or the two paid activities"
+    ],
+    "reference": "Yes, but it is tight. Seven nights at €230 is €1,610. You have already spent €495: €340 on the flight, €95 on the food tour and €60 on Sintra. That makes €2,105, leaving €495 of your €2,600 for food, transport and everything else, about €70 a day. Food alone at €40 to €70 a day uses most of that, so there is little buffer. The Chiado hotel at €160 a night would leave about €985 instead."
+  }
+}

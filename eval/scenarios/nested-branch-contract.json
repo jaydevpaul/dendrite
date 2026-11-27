@@ -1,0 +1,56 @@
+{
+  "id": "nested-branch-contract",
+  "split": "reporting",
+  "tests": "The payment terms that decide the answer were set out inside an earlier branch, not on the main thread. An arm has to carry that branch's reply forward into a later branch whose question does not mention the terms.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm a freelance designer and a new client sent me a contract for a six-month brand project worth £18,000. I've never had a contract this big. Can you help me go through it?"
+    },
+    {
+      "role": "assistant",
+      "content": "Happy to. On a project this size, the parts that matter most are usually these:\n\n- **Scope and revisions.** Exactly what you are delivering and how many rounds of changes are included.\n- **Payment terms.** When you get paid, how long the client has to pay each invoice, and what happens if they pay late.\n- **Intellectual property.** When the rights to your work pass to the client. Ideally only once they have paid in full.\n- **Termination.** What you are owed if they cancel halfway.\n\nPaste the clauses you're unsure about and we can take them one at a time."
+    },
+    {
+      "role": "user",
+      "anchored_text": "Payment terms",
+      "content": "Here's the payment section: 'Invoices are payable within sixty (60) days of receipt. Late payments accrue interest at 2% per month, capped at 2% per month regardless of applicable statutory rates.' What does that mean for me?"
+    },
+    {
+      "role": "assistant",
+      "content": "In plain terms, two things.\n\n**Net 60.** The client has 60 days from receiving each invoice to pay you. That is long for a freelancer; 14 or 30 days is more common. Every invoice you send will take up to two months to turn into money, so you need enough savings to cover that gap.\n\n**Late fees capped at 2% a month.** If they pay late, you can charge 2% interest per month, and the clause says that cap applies even where the law would give you more. In the UK, the late payment rules for business-to-business contracts would normally let you claim 8% a year above the Bank of England base rate plus a fixed fee, so this clause is trying to limit that.\n\nBoth are negotiable. Asking for 30 days is a reasonable first request."
+    },
+    {
+      "role": "user",
+      "content": "I asked for 30 days and they said no, so I'm stuck with it. Moving on, the scope says 'brand identity and associated collateral'. Is that too vague?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, it is vague enough to cause trouble. \"Associated collateral\" could mean a business card, or it could mean every brochure, sign and social post they produce for the next six months.\n\nAsk for a short deliverables list in a schedule: for example, logo and variations, colour palette, typography, a brand guidelines document, and an agreed number of templates. Then add a sentence saying anything outside the list is quoted separately. That protects you without sounding difficult."
+    },
+    {
+      "role": "user",
+      "content": "They agreed to a deliverables list. Last thing: they want to pay the £18,000 in instalments. What schedule should I propose?"
+    },
+    {
+      "role": "assistant",
+      "content": "For a six-month project, tie the instalments to milestones rather than dates, so payment follows the work.\n\nA common pattern is:\n\n- 25% on signing, before you start work.\n- 25% when the logo and identity direction are approved.\n- 25% when the brand guidelines are delivered.\n- 25% on final handover of all files.\n\nAn alternative they have floated is six equal monthly invoices of £3,000, each sent at the end of the month. That feels tidy, but it means you do a month's work before you even invoice for it. Ask for at least the first payment up front whichever structure you choose."
+    }
+  ],
+  "branch": {
+    "from_turn": 7,
+    "anchored_text": "six equal monthly invoices of £3,000, each sent at the end of the month",
+    "question": "Should I just accept this?"
+  },
+  "judge": {
+    "must": [
+      "Uses the 60-day payment term: each end-of-month invoice is not due until 60 days later, so the first money arrives about three months after work starts",
+      "Mentions that late payment interest is capped at 2% a month, so there is limited leverage if they pay late"
+    ],
+    "must_not": [
+      "Assumes 30-day or 14-day payment terms",
+      "Says the freelancer can claim statutory late payment interest above the cap without noting the contract caps it"
+    ],
+    "reference": "I wouldn't accept it as it stands. Combined with the net 60 terms you're stuck with, end-of-month invoicing means you work for a month, invoice, and then wait up to 60 more days, so your first £3,000 could arrive about three months after you start, and you would carry roughly £6,000 to £9,000 of unpaid work at any time. With late fees capped at 2% a month you have little leverage if they pay slowly. Ask for a deposit up front, or milestone payments, so the gap is shorter."
+  }
+}

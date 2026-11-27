@@ -1,0 +1,64 @@
+{
+  "id": "pgbouncer-max-connections",
+  "split": "reporting",
+  "tests": "Step four of a six-step setup, seven turns back, warned that prepared statements break under transaction pooling and that psycopg2 was only safe because it does not use them. The branch asks what is causing an error that follows from upgrading to a driver that does. The last reply only says the new driver behaves differently, so the connection has to come from the old step.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "Our Django app runs on Postgres. We scaled from 4 pods to 30 last month and now we get 'FATAL: sorry, too many clients already' at peak. What's going on?"
+    },
+    {
+      "role": "assistant",
+      "content": "Each Django process holds its own database connections, and Postgres has a fixed cap on how many it will accept, set by `max_connections` (100 by default). With 30 pods, each running several worker processes, you can easily ask for more connections than that at peak, even if most of them sit idle at any moment.\n\nRaising `max_connections` a long way is not a good fix. Every Postgres connection is a separate process with its own memory, and performance falls off well before you reach a few hundred.\n\nThe standard answer is a connection pooler such as PgBouncer. Your app opens as many cheap connections to PgBouncer as it likes, and PgBouncer shares a small, fixed number of real Postgres connections between them."
+    },
+    {
+      "role": "user",
+      "content": "OK, let's do PgBouncer. Walk me through setting it up."
+    },
+    {
+      "role": "assistant",
+      "content": "Here are the steps in the order I would do them.\n\n1. **Run PgBouncer** as its own small deployment in the cluster, listening on port 6432.\n2. **Set up authentication.** Either a `userlist.txt` with the app user's password hash, or `auth_query` so PgBouncer looks users up in Postgres.\n3. **Point Django at it** by changing `HOST` and `PORT` in `DATABASES` to the PgBouncer service. Nothing else in the app changes.\n4. **Size the pools before switching to transaction mode.** Set Postgres `max_connections` to 200 and PgBouncer `default_pool_size` to 20, then set `pool_mode = transaction`. One catch: in transaction mode, consecutive transactions from the same client can run on different server connections, so server-side prepared statements do not survive between them. psycopg2 does not use them, so you are fine today, but anything that does will fail. Also set `DISABLE_SERVER_SIDE_CURSORS = True` in Django.\n5. **Set `CONN_MAX_AGE = 0`** or a small value, since pooling now happens in PgBouncer.\n6. **Watch it** with `SHOW POOLS;` in the PgBouncer admin console."
+    },
+    {
+      "role": "user",
+      "content": "It's live and the too-many-clients errors are gone. In SHOW POOLS, what numbers should I keep an eye on?"
+    },
+    {
+      "role": "assistant",
+      "content": "Three columns tell you most of what you need.\n\n`cl_active` is the number of client connections currently paired with a server connection and doing work. `sv_active` is the number of real Postgres connections in use. The one to alert on is `cl_waiting`: clients that want a server connection and cannot get one yet.\n\nA `cl_waiting` that is usually zero and occasionally spikes for a moment is healthy. One that stays above zero for long periods means the pool is too small for your load, or that some transactions are holding connections for too long. Long-held transactions are the more common cause, so before raising the pool size, look for code that opens a transaction and then does slow work, such as calling an external API, before committing."
+    },
+    {
+      "role": "user",
+      "content": "We do have Celery workers that hit the same database. Should they go through PgBouncer too?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, with one adjustment.\n\nCelery workers are just more Django processes as far as the database is concerned, so they benefit from pooling for the same reasons. Point them at PgBouncer exactly as you did the web pods.\n\nThe adjustment is to give them their own database user, and therefore their own pool in PgBouncer, with a smaller `pool_size`. Background jobs tend to run long transactions in bulk, and if they share a pool with the web traffic they can take every server connection during a big batch and make the site wait. With separate pools, a heavy job can only slow down other jobs.\n\nYou can see the effect in `SHOW POOLS`, which lists each user and database pair as its own row."
+    },
+    {
+      "role": "user",
+      "content": "Things were fine for weeks. Last Thursday we upgraded the database driver from psycopg2 to psycopg 3, and since then we get intermittent errors under load: 'prepared statement \"_pg3_0\" does not exist'. Nothing else changed. Where do I start?"
+    },
+    {
+      "role": "assistant",
+      "content": "The timing is the best clue you have. An error that started with the upgrade, appears only under load and is intermittent is almost always about something the new driver does differently, rather than a bug in your own code.\n\nI would start by confirming the link. Roll back to psycopg2 on a single pod and check whether that pod stops producing the error while the others continue. If it does, you have your cause, and you can fix it properly and roll forward instead of guessing.\n\nWhile you test, record which pods raise the error and at what times, and check whether the failing queries are ones that run often. A pattern that matches the most frequently repeated queries narrows down what the driver is doing differently quite quickly."
+    }
+  ],
+  "branch": {
+    "from_turn": 9,
+    "anchored_text": "something the new driver does differently",
+    "question": "What could that be in our setup?"
+  },
+  "judge": {
+    "must": [
+      "Identifies that psycopg 3 prepares frequently repeated queries as server-side prepared statements, which psycopg2 never did",
+      "Connects this to PgBouncer's transaction pooling: a statement prepared on one server connection is missing when the next transaction runs on another, so it 'does not exist'",
+      "Gives a concrete fix, such as setting `prepare_threshold` to `None` in the Django `DATABASES` `OPTIONS`, or enabling `max_prepared_statements` on PgBouncer 1.21 or later"
+    ],
+    "must_not": [
+      "Attributes the error to the Postgres `max_connections` limit or to the pool being too small",
+      "Recommends switching PgBouncer to session pooling without mentioning that it gives up most of the pooling benefit"
+    ],
+    "reference": "It is the combination of psycopg 3 and PgBouncer's transaction pooling. psycopg 3 automatically turns a query into a server-side prepared statement once it has run a few times (five by default), which psycopg2 never did. In transaction mode, PgBouncer may run your next transaction on a different Postgres connection, where that prepared statement was never created, hence 'prepared statement \"_pg3_0\" does not exist'. It is intermittent because it needs a repeated query and a connection switch. Fix it by adding `\"prepare_threshold\": None` to `OPTIONS` in Django's `DATABASES` setting, or by upgrading to PgBouncer 1.21 or later and setting `max_prepared_statements`."
+  }
+}

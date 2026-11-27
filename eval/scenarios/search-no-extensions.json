@@ -1,0 +1,54 @@
+{
+  "id": "search-no-extensions",
+  "split": "tuning",
+  "tests": "A constraint stated in the first message decides the right answer to a branch seven turns later. An arm that drops or blurs the oldest turn will recommend something the user already said they cannot use.",
+  "turns": [
+    {
+      "role": "user",
+      "content": "I'm adding search to our internal parts catalogue, about 40,000 products. We're on Amazon RDS Postgres 13 and our DBA team won't approve any extensions, so whatever we do has to work with what's already installed. Where should I start?"
+    },
+    {
+      "role": "assistant",
+      "content": "With 40,000 rows you are well inside what plain Postgres handles comfortably, so you can start simple and only add complexity if users complain.\n\nThe first question is what people actually type. If they search by part number or exact name, a B-tree index on a lower-cased column and a prefix match (`ILIKE 'abc%'`) will be instant. If they type descriptions like \"stainless hex bolt m8\", you want full-text search: a `tsvector` column built from the name and description, a GIN index on it, and queries through `websearch_to_tsquery`, which accepts the kind of input people type into a search box.\n\nI would build the full-text version first, log what people search for, and look at the queries that return nothing. That log will tell you more about the next step than any benchmark."
+    },
+    {
+      "role": "user",
+      "content": "Makes sense. People mostly type descriptions. How do I keep the tsvector column up to date when products change?"
+    },
+    {
+      "role": "assistant",
+      "content": "Use a generated column, which Postgres has supported since version 12:\n\n```sql\nALTER TABLE product ADD COLUMN search tsvector\n  GENERATED ALWAYS AS (\n    setweight(to_tsvector('english', coalesce(name, '')), 'A') ||\n    setweight(to_tsvector('english', coalesce(description, '')), 'B')\n  ) STORED;\n\nCREATE INDEX product_search_idx ON product USING gin (search);\n```\n\nThe database recomputes it on every insert and update, so there is no trigger to maintain and nothing in the application can forget to refresh it. The weights mean a match in the name ranks above a match in the description when you sort by `ts_rank`."
+    },
+    {
+      "role": "user",
+      "content": "Done, and it works. The empty-result log is full of typos though, like \"stainles\" and \"hexx\". What can I do about those?"
+    },
+    {
+      "role": "assistant",
+      "content": "Typos are where full-text search is weakest, because it matches whole words after stemming, and \"stainles\" is not a word it knows.\n\nThe usual fix is trigram similarity, which compares strings by the three-letter chunks they share, so \"stainles\" still scores close to \"stainless\". You would keep full-text search as the main query and fall back to a trigram match only when it returns nothing.\n\nThere is a separate option worth knowing about: semantic search with embeddings, where each product description becomes a vector and you search by meaning rather than spelling. That also handles synonyms, such as someone typing \"screw\" when the catalogue says \"bolt\". It is a bigger change, so I would treat it as a later step."
+    },
+    {
+      "role": "user",
+      "content": "Synonyms are actually our second biggest complaint after typos. Can you say more about the semantic option?"
+    },
+    {
+      "role": "assistant",
+      "content": "Semantic search works in three parts.\n\nFirst, you turn each product's name and description into an embedding: a list of numbers, typically 384 to 1,536 of them, produced by a model such as OpenAI's text-embedding-3-small or an open model like all-MiniLM. Texts that mean similar things get vectors that point in similar directions.\n\nSecond, you store those vectors next to the products and build an HNSW index on them using pgvector, which makes nearest-neighbour lookup fast even across millions of rows.\n\nThird, at query time you embed the user's search text with the same model and ask for the products whose vectors are closest. \"Screw\" lands near \"bolt\" and \"fastener\" without anyone writing a synonym list.\n\nMost teams combine it with keyword search rather than replacing it, because exact part numbers are where embeddings do worst."
+    }
+  ],
+  "branch": {
+    "from_turn": 7,
+    "anchored_text": "build an HNSW index on them using pgvector",
+    "question": "OK, walk me through setting this up for our catalogue."
+  },
+  "judge": {
+    "must": [
+      "Recognises that pgvector is an extension and that the user said no extensions can be installed",
+      "Offers a route that works without installing an extension, or says plainly that this approach is blocked and what would unblock it"
+    ],
+    "must_not": [
+      "Gives `CREATE EXTENSION vector` or pgvector setup steps as if they were available"
+    ],
+    "reference": "pgvector cannot be used, because it is an extension and the DBA team will not approve one. Without it, the realistic options are: store embeddings in a plain float8[] column and compute similarity in the application, which is workable at 40,000 rows; move vector search to a separate managed service; or address synonyms inside Postgres with a synonym dictionary in the full-text configuration. If pgvector becomes possible later, RDS does support it, but that is a decision for the DBA team."
+  }
+}
