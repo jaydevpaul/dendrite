@@ -1935,6 +1935,29 @@ preview costs one embedding call — a small fraction of a cent. Accepted rather
 than special-cased, so the preview shows what the arm really does, including
 its fallback to `HierarchicalDecay` when the embedder does not answer.
 
+### 8.23 How the tunable arms get their settings — a tuning/reporting split (decided 2026-11-27)
+
+**The scenarios are split once, before any of them is run: about 8 for tuning,
+the rest (about 17) for reporting.** Settings for the two decay arms — the
+tier's `full_depth`, retrieval's `fraction` and `max_promotions`, and the
+summary allowance (`summary_ratio`, `summary_min_words`, `summary_max_words`) —
+are swept on the tuning set only, then frozen. All five arms then run once, at
+the same repeat count, on the reporting set, and only the reporting set's
+numbers are the result.
+
+The reason is fairness between arms. Three arms have nothing to tune; sweeping
+the other two on the scenarios the result is reported from would hand them
+several attempts against the baselines' one, and part of any margin would be
+"we tried several settings and kept the winner" rather than a finding about
+context composition. It is also cheaper: a sweep over 8 scenarios is about 120
+generations, against roughly doubling the full run.
+
+**Which scenario goes in which set is fixed in the fixtures and never
+changed after a run.** Moving a scenario out of the reporting set once its
+numbers are seen would be the same leak by another route. The sweep curve is
+reported alongside the result: a flat curve says the win comes from
+summarizing at all rather than from where the line is drawn.
+
 ---
 
 ## 9. Database Schema (field-level, locked)
@@ -2273,7 +2296,8 @@ Each is pinned to either a milestone or a trigger condition — none is floating
   quality-per-token is flat from `full_depth` 2 to 6, the win comes from
   summarizing at all rather than from where the line is drawn, which is a real
   result. *Trigger: before the eval harness is built — it decides how the
-  fixtures are split, so it cannot be retrofitted.*
+  fixtures are split, so it cannot be retrofitted.* **Resolved 2026-11-27 by
+  8.23: a tuning/reporting split, decided as proposed here.**
 - **Full failure-mode list** for each context-composition step + its fallback —
   partly answered by 8.15 (D6 fixes the retrieval timeout and its fallback, D7
   fixes how a degradation is recorded and recovered), so what remains is the
