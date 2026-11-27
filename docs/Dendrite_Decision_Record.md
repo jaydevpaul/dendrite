@@ -1910,6 +1910,31 @@ Raised, the worker retries it and the backfill reports it as failed. The
 read-side rule from 8.16 stays as the backstop; `summary_text` stays plain
 `text NOT NULL` and an empty string is still legal in the column.
 
+### 8.22 The strategy picker's read — composing without generating (decided 2026-11-26)
+
+**`GET /conversations/{id}/messages/{message_id}/contexts` composes all five
+strategies for a saved user message and writes nothing.** It returns the
+resolution (which strategy would actually run, and why) and one entry per
+strategy: the composed context, or null where that strategy cannot run —
+`SpanOnly` on a continuation. The picker therefore answers "what would each
+strategy send for this question", after the question is sent. Previewing an
+unsent draft was considered and deferred: composition, the walk and anchor
+extraction all start from a stored message and its incoming edge, and a draft
+has neither.
+
+**Sizes are a local token estimate, never stored.** This *narrows* D12, it does
+not reverse it: every stored and reported count still comes from the
+provider's `usage`, because that is the billed number. A preview has no usage
+to report, so it counts with tiktoken (`o200k_base`) over the system prompt and
+each turn's text, leaving out per-turn framing, so it reads slightly low. It is
+labelled an estimate on the wire (`estimated_tokens`) and is fit for comparing
+arms, not for costing a run. tiktoken is a new dependency for this alone.
+
+**The retrieval arm still embeds the question**, so with the real client one
+preview costs one embedding call — a small fraction of a cent. Accepted rather
+than special-cased, so the preview shows what the arm really does, including
+its fallback to `HierarchicalDecay` when the embedder does not answer.
+
 ---
 
 ## 9. Database Schema (field-level, locked)

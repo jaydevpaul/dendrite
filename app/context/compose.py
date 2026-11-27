@@ -69,15 +69,15 @@ class Composition:
     context: ComposedContext
     resolution: StrategyResolution
 
-async def compose_context(
+async def prepare_request(
     session: AsyncSession,
     conversation: Conversation,
     message_id: UUID,
     llm: LLMClient,
-    max_depth:int = WALK_SAFETY_CAP,
-    strategies: Mapping[AnyStrategy,ContextStrategy] = STRATEGIES
+    max_depth: int = WALK_SAFETY_CAP,
 ):
-    """Compose the prompt for a reply to this message."""
+    """Everything a strategy needs to compose for this message, plus which
+    strategy would actually run here."""
 
     question =  await get_message_in_conversation(session,conversation,message_id)
 
@@ -96,6 +96,23 @@ async def compose_context(
         question=question,
         anchor=anchor_from_walk(walk),
         walk=walk,
+    )
+
+    return request, resolution
+
+
+async def compose_context(
+    session: AsyncSession,
+    conversation: Conversation,
+    message_id: UUID,
+    llm: LLMClient,
+    max_depth:int = WALK_SAFETY_CAP,
+    strategies: Mapping[AnyStrategy,ContextStrategy] = STRATEGIES
+):
+    """Compose the prompt for a reply to this message."""
+
+    request, resolution = await prepare_request(
+        session, conversation, message_id, llm, max_depth
     )
 
     context = await strategies[resolution.strategy].compose(request)

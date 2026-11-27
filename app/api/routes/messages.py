@@ -21,6 +21,8 @@ from app.api.sse import frame
 from app.api.routes.conversations import OwnedConversation
 
 from app.schemas.ancestors import AncestorChain, StrategyResolutionOut
+from app.schemas.context import ContextPreviewOut
+from app.services.preview import preview_contexts
 
 from app.services.ancestors import (
     WALK_SAFETY_CAP,
@@ -121,6 +123,32 @@ async def ancestors(
         truncated=walk.truncated,
         strategy=StrategyResolutionOut.model_validate(resolved),
     )
+
+
+@router.get("/{message_id}/contexts", response_model=ContextPreviewOut)
+async def contexts(
+    message_id: uuid.UUID,
+    conversation: OwnedConversation,
+    session: SessionDep,
+    llm: LLMDep,
+):
+    """What each strategy would send for this user message. Writes nothing.
+
+    With the real client this makes one embedding call, for the retrieval
+    strategy - a small fraction of a cent.
+    """
+
+    try:
+        preview = await preview_contexts(session, conversation, message_id, llm)
+    except MessageNotFound as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Message not found") from exc
+    except NotAUserMessage as exc:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Only a user message has a context to preview",
+        ) from exc
+
+    return ContextPreviewOut.model_validate(preview)
 
 
 @router.post("/{message_id}/generate")

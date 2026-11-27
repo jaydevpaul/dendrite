@@ -17,6 +17,7 @@ dependencies = [
     "email-validator>=2.2",
     "openai>=3.8",
     "arq>=0.26",
+    "tiktoken>=0.8",
 ]
 
 [project.optional-dependencies]
