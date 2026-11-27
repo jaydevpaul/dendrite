@@ -128,7 +128,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <dt className="text-ink">Metric</dt>
-                <dd>answer quality per token</dd>
+                <dd>tokens saved, at equal quality</dd>
               </div>
               <div>
                 <dt className="text-ink">Budget</dt>
@@ -247,7 +247,7 @@ export default function LandingPage() {
                   label: "Depth 5",
                   tokens: "restored · 318 tok",
                   fidelity: "restored",
-                  text: "Quality per token is a ratio, which is why a strategy that improves raw answer quality by adding context can still score worse than the baseline it beat.",
+                  text: "A plain quality-per-token ratio ranks a cheap bad answer above an expensive good one, so savings only count where quality holds against the full-history baseline.",
                 },
               ]}
             />
@@ -278,7 +278,7 @@ export default function LandingPage() {
               {
                 icon: Scale,
                 title: "Measured, not asserted",
-                body: "Every strategy is scored against linear-context and full-inheritance baselines with an LLM judge. The number that matters is the ratio: quality per token, not quality alone.",
+                body: "Every strategy is scored against linear-context and full-inheritance baselines with an LLM judge. A token saving only counts if the answers are as good as sending the whole history.",
               },
             ].map(({ icon: Icon, title, body }) => (
               <div key={title} className="border-t-2 border-accent pt-4">

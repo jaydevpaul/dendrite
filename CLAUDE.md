@@ -4,7 +4,8 @@ Graph-aware context composition for branching AI chat. Users branch from a
 highlighted span inside an AI response; the child branch receives a
 hierarchically composed context (span full, parent full, older ancestors
 decaying to summaries with retrieval drill-down). Evaluated against baselines
-on quality-per-token.
+on tokens saved at no loss of quality — not a plain quality-per-token ratio,
+which ranks a cheap bad answer above a good one (§8.24).
 
 **Authoritative spec:** `docs/Dendrite_Decision_Record.md`. Treat it as the
 single source of truth. Do NOT re-litigate anything marked LOCKED there — if a

@@ -28,7 +28,8 @@ depth threshold, ancestors are compressed into summaries with retrieval
 drill-down — a two-tier memory system where summaries are the default and full
 text is retrieved on demand when relevance justifies the cost. Evaluated against
 linear-context and full-inheritance baselines using an LLM-judge framework,
-measuring **answer quality per token**.
+measuring **tokens saved at no loss of answer quality** (8.24; originally
+quality per token).
 
 Load-bearing terms:
 
@@ -41,7 +42,8 @@ Load-bearing terms:
 - **Retrieval drill-down** — a relevance-scoring step decides when to swap a
   summary back to the original text.
 - **Quality per token** — the evaluation metric. The ratio, not raw quality or
-  raw cost.
+  raw cost. *(Superseded 2026-11-27 by 8.24: the headline is tokens saved at no
+  loss of quality against `FullInheritance`.)*
 
 ---
 
@@ -232,7 +234,10 @@ SpanOnly", and it is also why `SpanOnly` is never inherited downward.
   rigor shows.
 - **Baselines:** the five strategies in section 5.
 - **Metrics:** answer quality (judge score), total tokens (in+out), **quality
-  per token** (headline).
+  per token** (headline). *(Superseded 2026-11-27 by 8.24: the headline is now
+  tokens saved against `FullInheritance`, claimed only where quality is not
+  worse beyond a fixed margin. A plain ratio ranks a cheap bad answer above an
+  expensive good one.)*
 - **Deliverable:** a markdown report in the repo, linked from README, including
   negative results if any strategy fails to beat baselines.
 
@@ -1957,6 +1962,53 @@ changed after a run.** Moving a scenario out of the reporting set once its
 numbers are seen would be the same leak by another route. The sweep curve is
 reported alongside the result: a flat curve says the win comes from
 summarizing at all rather than from where the line is drawn.
+
+### 8.24 The headline metric — tokens saved at no loss of quality (decided 2026-11-27)
+
+**Supersedes the headline in section 7.** Section 7 named *quality per token*
+— judge score divided by tokens — as the headline. It is dropped as the
+headline, because a ratio rewards being cheap whether or not the answer is any
+good. Worked through: an arm scoring 2 out of 5 on 100 tokens gets 20 points
+per thousand tokens; an arm scoring 5 out of 5 on 1,000 tokens gets 5. The
+ratio ranks the bad answer four times higher. `SpanOnly` sends the least of any
+arm, so on a scenario where it lacks the context to answer well it would still
+tend to win — the exact opposite of what the eval exists to find out. A
+reviewer reading the result would find this in a minute.
+
+**The headline is now a two-part comparison against `FullInheritance`**, which
+is what the thesis actually claims: answers *as good as* sending the whole
+history, for fewer tokens.
+
+1. **Quality is not worse, beyond a margin fixed in advance.** For each arm,
+   take the difference between its judge score and `FullInheritance`'s on the
+   same scenario (each the mean over that scenario's repeats), then the mean of
+   those differences across the reporting set. The arm passes if the lower end
+   of a 95% bootstrap interval on that mean, resampling scenarios, is above
+   **−0.25** on the 1–5 scale. Pairing by scenario matters: scenarios differ
+   far more from each other than arms do, and comparing unpaired averages would
+   bury the arm effect under scenario difficulty.
+2. **Tokens saved.** The mean reduction in tokens against `FullInheritance` on
+   the same scenarios, as a percentage. Reported for every arm, but **claimed
+   only for an arm that passed part 1** — a saving bought by worse answers is
+   not a result.
+
+**The margin is fixed here, before any run, and is not moved afterwards.**
+Choosing it after seeing the numbers would let it be set to whatever makes the
+arm pass. A quarter of a point is about the smallest difference a 1–5 judge
+can be expected to resolve; if the judge turns out noisier than that, the
+honest outcome is "could not tell", which gets reported as such.
+
+**Reported alongside:** each arm's raw mean score and mean tokens, input and
+output separately (composition only controls input; output varies with the
+answer), and a chart of score against tokens with one point per arm, so the
+trade-off can be read directly. Quality per token may appear as a column, but
+never as the ranking.
+
+**What this changes elsewhere:** the tuning sweep in 8.23 selects settings by
+the same rule — the cheapest setting whose quality on the tuning set is within
+the margin of `FullInheritance` — rather than by the highest ratio. Section 7's
+other choices (the task set, the judge, the baselines and the markdown report)
+stand.
 
 ---
 
