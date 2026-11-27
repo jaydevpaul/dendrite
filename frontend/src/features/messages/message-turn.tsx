@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GitBranch } from "lucide-react";
+import { GitBranch, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatAbsoluteTime, formatRelativeTime } from "@/lib/format";
 import { resolveAnchor, type AnchorRange } from "./anchor";
+import { ContextInspector } from "./context-inspector";
+import { DEGRADATION_LABEL } from "./contexts";
 import { plainPreview } from "./preview";
 import { ReplyMarkdown } from "./reply-markdown";
 import { SOURCE_END_ATTRIBUTE, SOURCE_START_ATTRIBUTE } from "./source-spans";
@@ -91,6 +93,7 @@ export function MessageTurn({
           </p>
           <Siblings step={step} align="right" />
         </div>
+        <InspectContext message={message} />
         {branches}
       </article>
     );
@@ -421,15 +424,36 @@ const SOURCE_LABEL: Record<RunRecord["source"], string> = {
 };
 
 /**
- * A degradation is the composition telling you it could not do the thing it
- * was asked to do. `warn` is reserved for exactly this kind of semantic
- * signal, never for decoration.
+ * Opens the inspector for one of the reader's questions: what each strategy
+ * would send for it, and how big each one is. The dialog is mounted only
+ * while open, so nothing is fetched for a question nobody asks about.
  */
-const DEGRADATION_LABEL: Record<string, string> = {
-  walk_truncated: "chain truncated",
-  summary_missing: "summaries missing",
-  embedding_missing: "retrieval unavailable",
-};
+function InspectContext({ message }: { message: Message }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-[6px] inline-flex items-center gap-[5px] rounded px-1 font-mono text-[10.5px] text-dim transition-colors hover:text-ink"
+      >
+        <Layers className="size-[12px]" />
+        context
+      </button>
+      {open ? (
+        <ContextInspector
+          conversationId={message.conversation_id}
+          messageId={message.id}
+          // The reader's own text is plain, not markdown, so it is only folded
+          // onto one line rather than run through plainPreview.
+          question={message.content.replace(/\s+/g, " ").trim()}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
 
 /**
  * Earlier replies to the same question, which this path is not showing. They

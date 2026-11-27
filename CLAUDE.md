@@ -371,6 +371,12 @@ there silently re-breaks the connection.
   stored.** A stored blank row would be skipped by the reader yet make the
   message look done, so nothing would ever retry it. The worker turns the
   raise into an arq `Retry`, and the backfill counts it as failed.
+- **Vitest fails every suite when the shell's drive letter is lowercase.** A
+  shell started in `c:\...` (VS Code's default) loads vitest twice — once as
+  `c:/` and once as `C:/` — and every file dies at its first `describe` with
+  "Cannot read properties of undefined (reading 'config')" and "no tests".
+  It reads like a broken install and is not one. `cd` to `C:\...` first;
+  `--pool=vmThreads` also dodges it.
 - Do not pipe a backgrounded dev server through `tail` — it buffers and the log
   stays empty.
 - Anything rendered on the frontend's fixed-dark brand panel needs a

@@ -7,8 +7,10 @@ import {
 import type { ApiError } from "@/lib/api";
 import {
   deleteBranch,
+  fetchContexts,
   fetchStrategyAt,
   listMessages,
+  type ContextPreview,
   type ConversationGraph,
   type MessageCreated,
   type StrategyResolution,
@@ -24,7 +26,28 @@ export const messageKeys = {
   graph: (conversationId: string) => ["messages", "graph", conversationId] as const,
   strategy: (conversationId: string, messageId: string) =>
     ["messages", "strategy", conversationId, messageId] as const,
+  contexts: (conversationId: string, messageId: string) =>
+    ["messages", "contexts", conversationId, messageId] as const,
 };
+
+/**
+ * Every strategy's composed context for one question.
+ *
+ * Fetched only while the inspector is open, and not refetched on window
+ * focus: each fetch costs an embedding call with the real client. It is not
+ * cached forever either, because summaries and embeddings are written in the
+ * background after a message is sent, so the same question composes
+ * differently a minute later.
+ */
+export function useContextPreview(conversationId: string, messageId: string) {
+  return useQuery<ContextPreview, ApiError>({
+    queryKey: messageKeys.contexts(conversationId, messageId),
+    queryFn: () => fetchContexts(conversationId, messageId),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, error) => error.status !== 404 && failureCount < 1,
+  });
+}
 
 export function useConversationGraph(conversationId: string) {
   return useQuery<ConversationGraph, ApiError>({

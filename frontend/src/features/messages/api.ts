@@ -92,6 +92,52 @@ export function fetchStrategyAt(conversationId: string, messageId: string) {
   ).then((body) => body.strategy);
 }
 
+/** One turn of a composed prompt, exactly as it would be sent. */
+export interface PromptTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** Mirrors `ComposedContextOut`. */
+export interface ComposedContext {
+  system: string;
+  messages: PromptTurn[];
+  /**
+   * What actually ran, which can differ from what was asked for: retrieval
+   * falls back to plain decay when the embedder does not answer.
+   */
+  strategy_used: AnyStrategy;
+  degradations: string[];
+}
+
+/** Mirrors `ArmPreviewOut`. Null context: this strategy cannot run here. */
+export interface ArmPreview {
+  strategy: AnyStrategy;
+  context: ComposedContext | null;
+  /**
+   * Counted locally, not billed. It leaves out the few tokens the provider
+   * adds around each turn, so it reads slightly low.
+   */
+  estimated_tokens: number | null;
+}
+
+/** Mirrors `ContextPreviewOut`: all five strategies, and which one runs. */
+export interface ContextPreview {
+  resolution: StrategyResolution;
+  arms: ArmPreview[];
+}
+
+/**
+ * What every strategy would send for one of the reader's questions. Writes
+ * nothing; with the real model client it costs one embedding call, for the
+ * retrieval strategy.
+ */
+export function fetchContexts(conversationId: string, messageId: string) {
+  return request<ContextPreview>(
+    `/conversations/${conversationId}/messages/${messageId}/contexts`,
+  );
+}
+
 /**
  * Mirrors `EdgeOut`. All three anchor fields populated means this link is a
  * branch off a highlighted span; all three null means it continues the thread.
