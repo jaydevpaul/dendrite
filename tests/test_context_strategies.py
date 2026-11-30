@@ -18,6 +18,9 @@ import pytest
 from app.core.config import settings
 from app.context.base import (
     EMBEDDING_MISSING,
+    HIGHLIGHT_CLOSE,
+    HIGHLIGHT_OPEN,
+    SURROUNDING_CHARS,
     SUMMARY_MARKER,
     SUMMARY_MISSING,
     SYSTEM_PROMPT,
@@ -27,6 +30,7 @@ from app.context.base import (
     StrategyRequest,
     anchor_from_walk,
     ensure_leading_user_turn,
+    highlight_in_place,
     render_question,
 )
 from app.context.decay import TieredDecay
@@ -184,7 +188,81 @@ async def test_a_branch_edge_yields_the_anchor(session):
 
     request = await a_request(session, conversation, question)
 
-    assert request.anchor == Anchor(start=SPAN[0], end=SPAN[1], text=ANCHOR_TEXT)
+    assert request.anchor == Anchor(
+        start=SPAN[0],
+        end=SPAN[1],
+        text=ANCHOR_TEXT,
+        passage=highlight_in_place(PARENT_TEXT, SPAN[0], SPAN[1], ANCHOR_TEXT),
+    )
+    assert f"{HIGHLIGHT_OPEN}{ANCHOR_TEXT}{HIGHLIGHT_CLOSE}" in request.anchor.passage
+
+
+# --- where the highlight sits ----------------------------------------------
+
+REPEATED = "For the phone, the cheaper one is risky. For broadband, the cheaper one is fine."
+PHRASE = "the cheaper one"
+
+
+def marked(text):
+    return f"{HIGHLIGHT_OPEN}{text}{HIGHLIGHT_CLOSE}"
+
+
+def test_the_first_of_two_identical_phrases_is_marked_where_it_sits():
+    """The words alone cannot say which of the two was highlighted. Only their
+    place in the reply can, so that is what the model is shown."""
+    start = REPEATED.index(PHRASE)
+
+    passage = highlight_in_place(REPEATED, start, start + len(PHRASE), PHRASE)
+
+    assert passage == f"For the phone, {marked(PHRASE)} is risky. For broadband, the cheaper one is fine."
+
+
+def test_the_second_of_two_identical_phrases_is_marked_where_it_sits():
+    start = REPEATED.rindex(PHRASE)
+
+    passage = highlight_in_place(REPEATED, start, start + len(PHRASE), PHRASE)
+
+    assert passage == f"For the phone, the cheaper one is risky. For broadband, {marked(PHRASE)} is fine."
+
+
+def test_offsets_that_no_longer_match_the_reply_give_no_passage():
+    """Marking the wrong words would be worse than marking none."""
+    assert highlight_in_place(REPEATED, 0, len(PHRASE), PHRASE) is None
+
+
+def test_a_long_reply_is_cut_to_whole_words_around_the_highlight():
+    words = " ".join(f"w{i}" for i in range(400))
+    start = words.index(" w200 ") + 1
+    end = start + len("w200")
+
+    passage = highlight_in_place(words, start, end, "w200")
+
+    assert passage.startswith("…") and passage.endswith("…")
+    inner = passage.strip("…").replace(HIGHLIGHT_OPEN, "").replace(HIGHLIGHT_CLOSE, "")
+    # Padded with spaces, so a word cut in half ("w15" from "w157") cannot match.
+    assert f" {inner} " in f" {words} "
+    assert len(inner) <= 2 * SURROUNDING_CHARS + len("w200")
+    assert marked("w200") in passage
+
+
+def test_a_short_reply_is_kept_whole_with_no_ellipsis():
+    start = REPEATED.index(PHRASE)
+
+    passage = highlight_in_place(REPEATED, start, start + len(PHRASE), PHRASE)
+
+    assert "…" not in passage
+
+
+def test_the_question_shows_the_highlight_in_place_before_the_question():
+    question = Message(role="user", content=QUESTION_TEXT)
+    start = REPEATED.index(PHRASE)
+    passage = highlight_in_place(REPEATED, start, start + len(PHRASE), PHRASE)
+    anchor = Anchor(start=start, end=start + len(PHRASE), text=PHRASE, passage=passage)
+
+    turn = render_question(question, anchor)
+
+    assert passage in turn.content
+    assert turn.content.index(passage) < turn.content.index(QUESTION_TEXT)
 
 
 async def test_a_continuation_yields_no_anchor(session):

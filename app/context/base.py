@@ -8,6 +8,7 @@ the eval as a quality difference that has nothing to do with context
 composition.
 """
 
+import re
 from uuid import UUID
 
 from dataclasses import dataclass,field
@@ -48,6 +49,38 @@ EARLIER_PLACEHOLDER = PromptMessage(
 )
 
 
+# How much of the reply to show on each side of a highlight. A phrase can
+# appear more than once in a reply, and the words alone do not say which one
+# the user picked - only where it sits does.
+SURROUNDING_CHARS = 200
+HIGHLIGHT_OPEN = "[["
+HIGHLIGHT_CLOSE = "]]"
+
+
+def highlight_in_place(source: str, start: int, end: int, text: str):
+    """The highlight with the text around it, the highlight itself marked.
+
+    None if the reply no longer holds the highlighted words at those offsets:
+    marking the wrong words would be worse than marking none.
+    """
+
+    if source[start:end] != text:
+        return None
+
+    lead = max(0, start - SURROUNDING_CHARS)
+    tail = min(len(source), end + SURROUNDING_CHARS)
+    before = source[lead:start]
+    after = source[end:tail]
+
+    # A cut can land mid-word, so drop the broken word and show the cut.
+    if lead > 0:
+        before = "…" + re.sub(r"^\S*\s*", "", before, count=1)
+    if tail < len(source):
+        after = re.sub(r"\s*\S*$", "", after, count=1) + "…"
+
+    return f"{before}{HIGHLIGHT_OPEN}{text}{HIGHLIGHT_CLOSE}{after}"
+
+
 @dataclass(frozen=True)
 class Anchor:
     """The highlighted span a branch was created from."""
@@ -55,17 +88,24 @@ class Anchor:
     start: int
     end: int
     text: str
+    # The highlight inside the reply around it. None when it cannot be placed.
+    passage: str | None = None
 
     @classmethod
-    def from_edge(cls,edge:Edge):
+    def from_edge(cls, edge: Edge, parent: Message):
 
         if edge.anchor_start is None:
             return None
 
+        start = edge.anchor_start
+        end = cast(int, edge.anchor_end)
+        text = cast(str, edge.anchored_text)
+
         return cls(
-            start=edge.anchor_start,
-            end=cast(int, edge.anchor_end),
-            text=cast(str, edge.anchored_text),
+            start=start,
+            end=end,
+            text=text,
+            passage=highlight_in_place(parent.content, start, end, text),
         )
 
 
@@ -73,7 +113,9 @@ def anchor_from_walk(walk: AncestorWalk):
     if not walk.steps:
         return None
 
-    return Anchor.from_edge(walk.steps[0].edge)
+    # steps[0] is the reply the highlight was taken from, and its edge is the
+    # one holding the anchor.
+    return Anchor.from_edge(walk.steps[0].edge, walk.steps[0].message)
 
 
 @dataclass(frozen=True)
@@ -149,15 +191,23 @@ def render_question(question: Message, anchor: Anchor|None):
     if anchor is None:
         return PromptMessage(role="user",content=question.content)
 
-    content=(
-        "Highlighted from the previous message:\n"
-        '"""\n'
-        f"{anchor.text}\n"
-        '"""\n\n'
-        f"{question.content}"
-    )
+    if anchor.passage is None:
+        highlight = (
+            "Highlighted from the previous message:\n"
+            '"""\n'
+            f"{anchor.text}\n"
+            '"""\n\n'
+        )
+    else:
+        highlight = (
+            "Highlighted from the previous message, marked "
+            f"{HIGHLIGHT_OPEN}like this{HIGHLIGHT_CLOSE} where it sits:\n"
+            '"""\n'
+            f"{anchor.passage}\n"
+            '"""\n\n'
+        )
 
-    return PromptMessage(role="user", content=content)
+    return PromptMessage(role="user", content=highlight + question.content)
 
 
 def ensure_leading_user_turn(messages: list[PromptMessage]) -> list[PromptMessage]:

@@ -1332,6 +1332,22 @@ span is an arbitrary substring of a model reply and can contain newlines, which
 would break out of a Markdown blockquote after the first line and silently merge
 the rest of the span into the question.
 
+*(Amended 2026-11-30: the fence now holds the span **in place**, not alone.)*
+The first reporting run found that the span's words alone cannot say *which*
+occurrence was highlighted. On `repeated-phrase-cheaper-one`, "the cheaper one"
+appears twice in the reply, and every arm, `FullInheritance` included, answered
+about the wrong one on all three repeats. `render_question` now shows up to 200
+characters of the reply on each side of the span, cut at whole words with `…`
+where cut, and the span marked `[[like this]]` (`highlight_in_place()` in
+`app/context/base.py`). If the stored offsets no longer hold the anchored text,
+no passage is built and the bare span goes out as before; marking the wrong
+words would be worse than marking none. The change applies to all five arms,
+`SpanOnly` included. One question rendering for every arm is what keeps the
+wording out of the comparison, and a span without its place is ambiguous, so
+"the span" is read as the span where it sits. `SpanOnly` therefore sends about
+400 characters more than it used to. Results from before this date were
+produced under the old rendering and are reported as a separate run.
+
 **Truncation is reported only by the strategy it actually degraded.**
 `FullInheritance` appends `walk_truncated` to `degradations` when the walk hit
 its cap; `ParentOnly` and `SpanOnly` never do, because they read depth 1 and
