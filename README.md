@@ -3,7 +3,11 @@
 **Branch any AI conversation from a single sentence, and send the model only the
 context that branch needs.**
 
-[![Dendrite launch video](docs/media/poster.jpg)](docs/media/dendrite-launch.mp4)
+
+
+https://github.com/user-attachments/assets/e1879797-ac2a-4d4d-b668-cda1dee3a8d3
+
+
 
 ▶ [32-second launch video](docs/media/dendrite-launch.mp4) ·
 ▶ [90-second walkthrough](docs/media/dendrite-walkthrough.mp4) ·
