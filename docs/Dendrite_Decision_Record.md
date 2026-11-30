@@ -2040,7 +2040,7 @@ came out about the same for every arm that passed close to the line. Counting
 it in the headline would mix in something the strategies do not decide. The
 total is never left out, because it is closer to the real bill: output usually
 costs more per token than input. In the second reporting run, for example,
-`HierarchicalDecay` saved 30% of input tokens but 21% of input plus output.
+`HierarchicalDecay` saved 27% of input tokens but 20% of input plus output (each a mean of per-scenario savings).
 Both numbers appear together wherever the saving is quoted.
 
 **What this changes elsewhere:** the tuning sweep in 8.23 selects settings by

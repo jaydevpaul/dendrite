@@ -108,7 +108,7 @@ the real client, `summarize_message_job` in the worker,
 (loader, runner, judge, run, report, sweep), the tuning sweep, and two
 reporting runs. Results in `eval/results/`; `reporting-2.md` is the current
 one. No decay arm holds quality against full inheritance: about −0.35 points
-for 20–30% fewer input tokens.
+for 17–27% fewer input tokens.
 
 **No React component is rendered by any test.** Vitest runs the string and DOM
 maths — offsets, the source-span sweep, the thread walk — and there is no
@@ -531,7 +531,7 @@ instead of leaving it buried in a dated entry.
     apart, because the prompt carried only the highlighted words. Every arm
     failed that scenario. `render_question` now shows the span in place
     (`highlight_in_place()`), for all five arms. Amendment recorded.
-  - Run 2 with the fix: full 4.67; decay −0.37 at ~30% fewer input tokens,
-    retrieval −0.33 at ~20%. Neither holds; retrieval does not beat plain decay.
+  - Run 2 with the fix: full 4.67; decay −0.37 at ~27% fewer input tokens,
+    retrieval −0.33 at ~17%. Neither holds; retrieval does not beat plain decay.
   - Summaries lose procedures (`parent-only-step-list`).
   - Full detail is in `docs/PROGRESS.md`. **Next: the write-up.**

@@ -2093,12 +2093,12 @@ likely luck before the reporting run - and it did not hold there.
 | | Run 1 | Run 2 (highlight fix) |
 |---|---|---|
 | FullInheritance | 4.39 | 4.67 |
-| HierarchicalDecay | -0.18 (-0.41 to +0.08), ~33% fewer input | -0.37 (-0.75 to -0.06), ~30% fewer |
-| Retrieval | -0.20 (-0.49 to +0.06) | -0.33 (-0.59 to -0.10), ~20% fewer |
+| HierarchicalDecay | -0.18 (-0.41 to +0.08), ~30% fewer input | -0.37 (-0.75 to -0.06), ~27% fewer |
+| Retrieval | -0.20 (-0.49 to +0.06) | -0.33 (-0.59 to -0.10), ~17% fewer |
 | ParentOnly / SpanOnly | -2.00 / -2.43 | -2.27 / -2.41 |
 
 No arm held quality in either run. Run 2 is the honest one: decay costs about
-a third of a point for about a third fewer input tokens, and retrieval saves
+a third of a point for about 27% fewer input tokens, and retrieval saves
 less than plain decay without scoring meaningfully better.
 
 ### The bug the eval found
