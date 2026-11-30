@@ -147,4 +147,3 @@ docs/         Decision record, design notes, progress log
 
 The design decisions, including the ones that were changed and why, are in
 [`docs/Dendrite_Decision_Record.md`](docs/Dendrite_Decision_Record.md).
-Ideas deliberately not built yet are in [`ROADMAP.md`](ROADMAP.md).
