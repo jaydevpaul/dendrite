@@ -2033,6 +2033,16 @@ answer), and a chart of score against tokens with one point per arm, so the
 trade-off can be read directly. Quality per token may appear as a column, but
 never as the ranking.
 
+*(Settled 2026-11-30: which tokens part 2 counts.)* **The headline saving is
+input tokens, with input plus output shown right beside it.** Input is the
+thing a strategy controls. The answer's length is the model's choice, and it
+came out about the same for every arm that passed close to the line. Counting
+it in the headline would mix in something the strategies do not decide. The
+total is never left out, because it is closer to the real bill: output usually
+costs more per token than input. In the second reporting run, for example,
+`HierarchicalDecay` saved 30% of input tokens but 21% of input plus output.
+Both numbers appear together wherever the saving is quoted.
+
 **What this changes elsewhere:** the tuning sweep in 8.23 selects settings by
 the same rule — the cheapest setting whose quality on the tuning set is within
 the margin of `FullInheritance` — rather than by the highest ratio. Section 7's

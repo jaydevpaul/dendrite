@@ -491,10 +491,9 @@ there silently re-breaks the connection.
 
 ## Next task
 **The write-up of the eval.** The numbers are in `eval/results/reporting-2.md`;
-run 1 (`reporting.md`) is kept as the before-the-fix run. One open question:
-whether the headline saving is input-only or input+output (the report shows
-both). Section 5's SpanOnly row was superseded on 2026-11-30: the span is now
-shown where it sits in the reply.
+run 1 (`reporting.md`) is kept as the before-the-fix run. The headline saving is input tokens, with input plus output quoted
+beside it every time. Section 5's SpanOnly row was superseded on 2026-11-30:
+the span is now shown where it sits in the reply.
 
 About $8 of the ~$19 OpenAI credit has gone on the sweep and two runs. Ask
 before any paid run.
