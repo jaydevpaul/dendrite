@@ -6,6 +6,8 @@ vectors existed before any strategy composed - otherwise the decay arms would
 quietly fall back to full text and the comparison would be meaningless.
 """
 
+import asyncio
+
 import pytest
 from sqlalchemy import func, select
 
@@ -136,6 +138,29 @@ async def test_a_provider_failure_stops_the_scenario(session):
         await run_scenario(
             session, FakeLLMClient(fail_after_chunk=1), user, by_id("dinner-for-twelve")
         )
+
+
+async def test_every_arm_is_asked_at_once(session):
+    """The gate holds every answer until it opens. Asked one after another,
+    the first answer would wait at the gate forever and the second would
+    never be sent, so seeing all five waiting together proves they overlap."""
+    user = await new_user(session)
+    gate = asyncio.Event()
+    llm = FakeLLMClient(gate=gate)
+
+    task = asyncio.create_task(run_scenario(session, llm, user, by_id("dinner-for-twelve")))
+
+    async def all_waiting():
+        while len(llm.calls) < len(STRATEGIES):
+            await asyncio.sleep(0.01)
+
+    try:
+        await asyncio.wait_for(all_waiting(), timeout=10)
+    finally:
+        gate.set()
+
+    run = await task
+    assert [arm.strategy for arm in run.arms] == list(STRATEGIES)
 
 
 @pytest.mark.parametrize("scenario", ALL, ids=[scenario.id for scenario in ALL])

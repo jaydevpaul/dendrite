@@ -20,6 +20,7 @@ from app.context.base import (
     anchor_from_walk
 )
 
+from app.context.decay import TieredDecay
 from app.context.strategies import (
     FullInheritance,
     HierarchicalDecay,
@@ -47,7 +48,11 @@ STRATEGIES = {
     "ParentOnly": ParentOnly(),
     "SpanOnly": SpanOnly(),
     "HierarchicalDecay": HierarchicalDecay(),
-    "HierarchicalDecayWithRetrieval": HierarchicalDecayWithRetrieval(),
+    # Picked by the tuning sweep: the cheapest setting whose answers held up
+    # against the full history on the tuning scenarios.
+    "HierarchicalDecayWithRetrieval": HierarchicalDecayWithRetrieval(
+        decay=TieredDecay(full_depth=4), max_promotions=2
+    ),
 }
 
 

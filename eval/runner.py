@@ -1,11 +1,13 @@
 """Ask every strategy the same branch question, and keep what each answered."""
 
 
+import asyncio
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.context.base import ComposedContext
+from app.context.base import ComposedContext, ContextStrategy
 from app.context.compose import STRATEGIES, prepare_request
 from app.llm.base import Completed, LLMClient
 from app.models.conversation import Conversation
@@ -39,7 +41,8 @@ class ScenarioRun:
 
 
 async def run_scenario(
-        session: AsyncSession, llm:LLMClient, user:User, scenario: Scenario
+        session: AsyncSession, llm:LLMClient, user:User, scenario: Scenario,
+        strategies: Mapping[str, ContextStrategy] = STRATEGIES,
 ):
     loaded = await load_scenario(session,user,scenario)
 
@@ -54,13 +57,21 @@ async def run_scenario(
         await summarize_message(session,llm,step.message.id)
         await embed_message(session,llm,step.message.id)
 
+    # Composing reads the database through the one session, and a session
+    # cannot run two queries at once, so the prompts are built one by one.
+    contexts = {}
+    for name,strategy in strategies.items():
+        contexts[name] = await strategy.compose(request)
+
+    # Asking the model touches no database, so every arm is asked at the same
+    # time. Five answers then take as long as the slowest one, not all five
+    # added up. gather hands the results back in the order it was given them.
+    answers = await asyncio.gather(
+        *(_answer(llm,context) for context in contexts.values())
+    )
+
     arms=[]
-
-
-    for name,strategy in STRATEGIES.items():
-        context = await strategy.compose(request)
-        completed= await _answer(llm,context)
-
+    for (name,context),completed in zip(contexts.items(),answers):
         arms.append(
             ArmAnswer(
                 strategy=name,

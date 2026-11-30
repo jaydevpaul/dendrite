@@ -85,9 +85,13 @@ async def run_one(
 
     run = await run_scenario(session, llm, user, scenario)
 
+    # The judge touches no database either, so all five are judged at once.
+    verdicts = await asyncio.gather(
+        *(_judge(judge, scenario, arm.answer) for arm in run.arms)
+    )
+
     rows = []
-    for arm in run.arms:
-        verdict = await _judge(judge, scenario, arm.answer)
+    for arm, verdict in zip(run.arms, verdicts):
         rows.append(
             {
                 "scenario_id": run.scenario_id,
