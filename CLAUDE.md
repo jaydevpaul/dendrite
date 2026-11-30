@@ -104,9 +104,11 @@ the real client, `summarize_message_job` in the worker,
 `python -m app.backfill_summaries`, and the decay arms' reader filter on
 `settings.summarization_model` switched on).
 
-**Not built:** eval framework, slice 6's strategy picker. Both write sides now
-exist, so `HierarchicalDecay` and retrieval have real rows to read — the
-thesis is measurable once the eval exists.
+**The eval is built and has been run** (2026-11-30): `eval/` at the repo root
+(loader, runner, judge, run, report, sweep), the tuning sweep, and two
+reporting runs. Results in `eval/results/`; `reporting-2.md` is the current
+one. No decay arm holds quality against full inheritance: about −0.35 points
+for 20–30% fewer input tokens.
 
 **No React component is rendered by any test.** Vitest runs the string and DOM
 maths — offsets, the source-span sweep, the thread walk — and there is no
@@ -138,7 +140,7 @@ request, the summarizer as a fourth model id beside D11's three, the summary
 length as a share of the original, and a blank summary raised rather than
 stored. It closes §8.16's deferred model filter.
 
-Committed through `1a9e38e`; the tree is clean. **441 backend** (3 skipped,
+Committed through `ff69329`; the tree is clean. **824 backend** (3 skipped,
 the live LLM trio) and **96 frontend** passing.
 
 **`design/` is gitignored** (`.gitignore` line 6, since `27b99d5`) — a local
@@ -151,7 +153,10 @@ docker compose up -d                          # Docker Desktop must be running
 uvicorn app.main:app --reload --port 8000     # repo root, .venv active
 arq app.worker.WorkerSettings                 # background jobs; restart after adding one
 cd frontend && npm run dev                    # :5173
-pytest                                        # repo root, 441 passing
+pytest                                        # repo root, 824 passing
+python -m eval.run --split reporting --out eval/results/X.jsonl   # paid, ~$2, ~20 min
+python -m eval.report eval/results/X.jsonl --out eval/results/X.md
+python -m eval.sweep --out ... --report ...   # paid, ~$4, ~3 h; --fake is free
 python -m app.backfill_summaries --dry-run    # count what the queue missed
 python -m app.backfill_embeddings --dry-run   # same, for vectors
 ```
@@ -378,6 +383,15 @@ there silently re-breaks the connection.
   "Cannot read properties of undefined (reading 'config')" and "no tests".
   It reads like a broken install and is not one. `cd` to `C:\...` first;
   `--pool=vmThreads` also dodges it.
+- **The eval package is `eval/` at the repo root, not `app/eval/`.** Import it
+  as `eval.scenario`, `eval.runner` and so on. Giving it the `app.` prefix
+  cost a round and a lot of patience.
+- **A new eval run goes to a new results file.** `run.py` and `sweep.py` skip
+  whatever the `--out` file already holds, so rerunning into an old file after
+  a code change silently keeps the old answers. Earlier runs stay as they are,
+  because they were produced under the code of their day.
+- **The report prints `—` badly to the Windows console.** Use `--out` to write
+  the markdown file; the file itself is correct.
 - Do not pipe a backgrounded dev server through `tail` — it buffers and the log
   stays empty.
 - Anything rendered on the frontend's fixed-dark brand panel needs a
@@ -476,20 +490,14 @@ there silently re-breaks the connection.
 - `docs/PROGRESS.md` — full session history. Read on demand.
 
 ## Next task
-**Slice 6's strategy picker.** The dev database is fully summarized and
-embedded (both backfills report 0 missing, run with the real client).
+**The write-up of the eval.** The numbers are in `eval/results/reporting-2.md`;
+run 1 (`reporting.md`) is kept as the before-the-fix run. Two open questions:
+whether the headline saving is input-only or input+output (the report shows
+both), and whether section 5's SpanOnly row needs a superseding entry now that
+the highlight is shown in place.
 
-1. **Slice 6, the strategy picker** — shows the composed context and the token
-   cost beside each arm, not the per-branch menu slice 4 already added. **It
-   needs a backend capability first** (a compose-without-generating read), and
-   no frontend slice starts before the backend it renders exists.
-
-**The eval is last, and it is the only piece that costs real money**: ~$2.60 a
-run against a $20 budget. Before its harness is built, the open item on how
-the tunable arms get their hyperparameters (a tuning/reporting split of the
-scenarios) has to be settled — it decides how fixtures are split and cannot be
-retrofitted. The summary allowance (`summary_ratio`, `summary_min_words`,
-`summary_max_words`) is now one more knob for that sweep.
+About $8 of the ~$19 OpenAI credit has gone on the sweep and two runs. Ask
+before any paid run.
 
 The nine Layer C sittings, all done:
 
@@ -513,22 +521,18 @@ below. If a fact will still matter in three months (a port, a run command, a
 standing gotcha, a working rule), promote it into **Current state** above
 instead of leaving it buried in a dated entry.
 
-- **2026-11-24**: **The summary write side**, completing what the embedding
-  write side (`1f585e6`, 2026-11-03, not logged at the time) started. 441
-  backend tests (3 skipped, the live LLM trio), up from 368. Committed as
-  `1a9e38e`.
-  Built in four steps: the seam (`summarize(text, words)` on `LLMClient`, the
-  fake and the OpenAI client; `summary_prompt(words)` in `app/llm/base.py`;
-  five config keys), the writer (`summarize_message`, `find_unsummarized`,
-  `summary_word_target` in `app/services/summary.py`), the worker job plus
-  `enqueue_message_jobs()` replacing `enqueue_embedding()` on both write
-  paths, and `python -m app.backfill_summaries`.
-  **Decided:** summaries run on `gpt-5.6-luna` at effort `none` via a new
-  `summarization_model` key; the decay arms now pass it to
-  `load_summaries()`. **A summary's length is a share of the original** — 15%
-  of its words, held between 25 and 200 — because a fixed one-to-three
-  sentences crushed long replies and padded one-line questions; the three
-  numbers are config, for the eval to tune. Every message is summarized, short
-  ones included, so `summary_missing` keeps meaning "the job is behind". A
-  blank answer raises instead of being stored. Durable rules promoted into
-  **Standing gotchas**. **Next: slice 6.**
+- **2026-11-30**: **The eval: built, tuned, run twice.** 824 backend tests.
+  Commits `2d81a47`, `b8fbc7e`, `c2af3c8`, `ff69329`.
+  - Built `eval/` (scenario, loader, runner, judge, run, report, sweep) and its
+    tests. Answers and judging run in parallel per scenario.
+  - Sweep (8 tuning scenarios x 2): plain decay held at no setting; retrieval
+    held at one (`full_depth=4, max_promotions=2`), frozen into `STRATEGIES`.
+  - Reporting run 1: decay −0.18, retrieval −0.20, neither held.
+  - **The eval found a bug:** a phrase repeated in a reply could not be told
+    apart, because the prompt carried only the highlighted words. Every arm
+    failed that scenario. `render_question` now shows the span in place
+    (`highlight_in_place()`), for all five arms. Amendment recorded.
+  - Run 2 with the fix: full 4.67; decay −0.37 at ~30% fewer input tokens,
+    retrieval −0.33 at ~20%. Neither holds; retrieval does not beat plain decay.
+  - Summaries lose procedures (`parent-only-step-list`).
+  - Full detail is in `docs/PROGRESS.md`. **Next: the write-up.**

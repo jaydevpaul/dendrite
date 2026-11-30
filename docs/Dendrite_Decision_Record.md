@@ -124,9 +124,22 @@ feature).
 |---|---|---|
 | 1 | `FullInheritance` | Entire ancestor chain at full text (naive baseline). |
 | 2 | `ParentOnly` | Immediate parent message only. |
-| 3 | `SpanOnly` | The anchored span only — no ancestors. **Valid on branches only** (a continuation has no span, and never inherits it — see 8.13). |
+| 3 | `SpanOnly` | The anchored span where it sits in the reply — no further ancestors. **Valid on branches only** (a continuation has no span, and never inherits it — see 8.13). *(Superseded 2026-11-30; was "The anchored span only — no ancestors". See the note below the table.)* |
 | 4 | `HierarchicalDecay` | Span full + parent full + older ancestors summarized. The contribution without retrieval. |
 | 5 | `HierarchicalDecayWithRetrieval` | Full thesis — decay plus retrieval drill-down. |
+
+**Superseding note on `SpanOnly` (2026-11-30).** The span's words alone cannot
+say which occurrence was highlighted when a phrase appears more than once in a
+reply. The first reporting run showed this: on `repeated-phrase-cheaper-one`,
+every arm, full inheritance included, answered about the wrong occurrence on
+all three repeats. The question turn now shows the span with up to 200
+characters of the reply on each side, the span itself marked. That rendering is
+shared by all five arms, so `SpanOnly` now sends about 400 characters of its
+parent around the span. It still sends no ancestor beyond that, and nothing
+from further up the chain. A span is taken to mean the span *where it sits*.
+How it is rendered is recorded in 8.16, beside the fenced-span paragraph.
+Results from before this date used the old rendering and are reported as a
+separate run.
 
 Context construction sits behind an interface with these five implementations,
 selectable at runtime. This is the architectural concession that makes A/B

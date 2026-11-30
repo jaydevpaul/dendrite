@@ -2052,3 +2052,77 @@ handed back; new code is still presented to type.
 Commit; backfill the dev database; then slice 6's strategy picker, which
 needs a compose-without-generating backend read before its frontend starts.
 
+
+## 2026-11-30 — The eval: built, tuned, run twice, and the bug it found
+
+824 backend tests (3 skipped, the live LLM trio). Commits `2d81a47`,
+`b8fbc7e`, `c2af3c8`, `ff69329`.
+
+### Built
+
+The eval package lives at the repo root in `eval/`, **not** `app/eval/`, and
+imports as `eval.*`. `scenario.py` (pydantic models over
+`eval/scenarios/*.json`), `loader.py` (writes a scenario through
+`create_conversation` / `create_message`, anchors computed against the stored
+reply), `runner.py` (load, summarize and embed every walk step, compose each
+arm, ask the model), `judge.py` (blind, 1-5 rubric, reference answer from the
+scenario, JSON reply), `run.py` (resumable JSONL, one fresh session per
+scenario and repeat), `report.py` (paired difference against
+`FullInheritance`, seeded 10,000-sample bootstrap, quality held when the low
+end is above -0.25, savings claimed only where it held) and `sweep.py` (the
+tuning grid). Tests: `tests/test_eval_*.py`.
+
+The loader needs `await session.refresh(conversation)` after each
+`create_message`: the root claim expires the conversation, and touching it
+again raises `MissingGreenlet`.
+
+Answers and judging run in parallel per scenario (`asyncio.gather`); composing
+stays sequential because the arms share one session. A gated-fake test proves
+the overlap and fails on the old sequential runner.
+
+### Tuning sweep (8 tuning scenarios x 2 repeats, 592 answers)
+
+Full depth 1-4, summary ratio 0.10/0.15/0.25, max promotions 2/10. Plain decay:
+no setting held, defaults stay. Retrieval: one setting of 24 held
+(`full_depth=4, max_promotions=2`, ratio 0.15), frozen into `STRATEGIES` in
+`app/context/compose.py`. Its neighbours all failed, so it was flagged as
+likely luck before the reporting run - and it did not hold there.
+
+### Reporting runs (17 scenarios x 3 repeats, 255 answers each)
+
+| | Run 1 | Run 2 (highlight fix) |
+|---|---|---|
+| FullInheritance | 4.39 | 4.67 |
+| HierarchicalDecay | -0.18 (-0.41 to +0.08), ~33% fewer input | -0.37 (-0.75 to -0.06), ~30% fewer |
+| Retrieval | -0.20 (-0.49 to +0.06) | -0.33 (-0.59 to -0.10), ~20% fewer |
+| ParentOnly / SpanOnly | -2.00 / -2.43 | -2.27 / -2.41 |
+
+No arm held quality in either run. Run 2 is the honest one: decay costs about
+a third of a point for about a third fewer input tokens, and retrieval saves
+less than plain decay without scoring meaningfully better.
+
+### The bug the eval found
+
+On `repeated-phrase-cheaper-one` every arm, full history included, scored 1 on
+all repeats: the prompt carried only the highlighted words, and "the cheaper
+one" appears twice in the reply. `render_question` now shows the span in place
+(`highlight_in_place()`, 200 characters either side, cut at whole words, span
+marked `[[...]]`), for all five arms. Recorded as a dated amendment beside the
+fenced-span paragraph in the decision record. Run 2 took that scenario to 4-5.
+
+### Also seen
+
+Summaries drop procedures: on `parent-only-step-list` the decay arms lost the
+step list and told the user to create a new pool, which can erase data.
+
+### Cost
+
+Sweep about $4, each reporting run about $2.
+
+### Next
+
+The write-up. Open: whether the headline saving is input-only or
+input+output (the report shows both), and whether section 5's SpanOnly row
+needs a superseding entry for the highlight change.
+
+Section 5's SpanOnly row was superseded the same day, at the user's request: "the anchored span where it sits in the reply - no further ancestors".
